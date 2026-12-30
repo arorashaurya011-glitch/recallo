@@ -1788,6 +1788,21 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         if (timer != null) timer.cancel();
+    
+    void setClass(String cl) {
+        cls = cl;
+        sp.edit().putString("cls", cl).apply();
+        subs = new ArrayList<>();
+        for (String s : defaultSubs(cl)) subs.add(new String[]{s});
+        write("s4", subs);
+        sub = subs.get(0)[0];
+        seedFor(cl);
+        tvClass.setText(cl + " \u25BE");
+        review = null;
+        deckDone = false;
+        idx = 0;
+        showAns = false;
+        selectTab(0);
     }
 }
 """)
