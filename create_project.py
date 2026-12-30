@@ -26,8 +26,8 @@ android {
         applicationId 'com.recallo.app'
         minSdk 24
         targetSdk 34
-        versionCode 7
-        versionName '7.0'
+        versionCode 8
+        versionName '8.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -63,13 +63,13 @@ w("app/src/main/res/values/styles.xml", """<?xml version="1.0" encoding="utf-8"?
     </style>
     <style name="GenZDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_bg</item>
-        <item name="android:colorAccent">#E0357F</item>
-        <item name="android:colorControlNormal">#8E8BB5</item>
-        <item name="android:colorControlActivated">#E0357F</item>
-        <item name="android:textColorPrimary">#1B1745</item>
-        <item name="android:textColorSecondary">#6B6890</item>
-        <item name="android:textColorHint">#8E8BB5</item>
-        <item name="android:textColor">#1B1745</item>
+        <item name="android:colorAccent">#0E9F6E</item>
+        <item name="android:colorControlNormal">#8AA095</item>
+        <item name="android:colorControlActivated">#0E9F6E</item>
+        <item name="android:textColorPrimary">#0F2A1D</item>
+        <item name="android:textColorSecondary">#5B7266</item>
+        <item name="android:textColorHint">#8AA095</item>
+        <item name="android:textColor">#0F2A1D</item>
     </style>
 </resources>
 """)
@@ -81,12 +81,12 @@ w("app/src/main/res/values-night/styles.xml", """<?xml version="1.0" encoding="u
     </style>
     <style name="GenZDialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_bg</item>
-        <item name="android:colorAccent">#FF4F9A</item>
-        <item name="android:colorControlNormal">#8E8BB5</item>
-        <item name="android:colorControlActivated">#FF4F9A</item>
+        <item name="android:colorAccent">#2EE59D</item>
+        <item name="android:colorControlNormal">#6F7F75</item>
+        <item name="android:colorControlActivated">#2EE59D</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#B8B5D9</item>
-        <item name="android:textColorHint">#8E8BB5</item>
+        <item name="android:textColorSecondary">#A8B8AE</item>
+        <item name="android:textColorHint">#6F7F75</item>
         <item name="android:textColor">#FFFFFF</item>
     </style>
 </resources>
@@ -96,15 +96,15 @@ w("app/src/main/res/drawable/dialog_bg.xml", """<?xml version="1.0" encoding="ut
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="#FFFFFF" />
     <corners android:radius="28dp" />
-    <stroke android:width="1.5dp" android:color="#66FF4F9A" />
+    <stroke android:width="1.5dp" android:color="#6610B981" />
 </shape>
 """)
 
 w("app/src/main/res/drawable-night/dialog_bg.xml", """<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#1B1745" />
+    <solid android:color="#0E1511" />
     <corners android:radius="28dp" />
-    <stroke android:width="1.5dp" android:color="#66FF4F9A" />
+    <stroke android:width="1.5dp" android:color="#662EE59D" />
 </shape>
 """)
 
@@ -113,12 +113,12 @@ w("app/src/main/res/drawable/ic_logo.xml", """<?xml version="1.0" encoding="utf-
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#FFFFFF" android:pathData="M0,0 h108 v108 h-108 z" />
-    <path android:fillColor="#FF4F9A" android:pathData="M54,70 C44,62 30,60 18,62 L18,28 C30,26 44,28 54,36 Z" />
-    <path android:fillColor="#7C3AED" android:pathData="M54,70 C64,62 78,60 90,62 L90,28 C78,26 64,28 54,36 Z" />
+    <path android:fillColor="#10B981" android:pathData="M54,70 C44,62 30,60 18,62 L18,28 C30,26 44,28 54,36 Z" />
+    <path android:fillColor="#065F46" android:pathData="M54,70 C64,62 78,60 90,62 L90,28 C78,26 64,28 54,36 Z" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:pathData="M54,36 L54,70" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M25,38 L46,43 M25,46 L46,51 M25,54 L46,59 M62,43 L83,38 M62,51 L83,46 M62,59 L83,54" />
-    <path android:fillColor="#2BD2FF" android:pathData="M54,6 C55,11 57,13 62,14 C57,15 55,17 54,22 C53,17 51,15 46,14 C51,13 53,11 54,6 Z" />
-    <path android:strokeColor="#1B1745" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M15,95 L15,84 L21,84 L23,86 L23,89 L21,91 L15,91 M19,91 L23,95 M34.7,84 L26.7,84 L26.7,95 L34.7,95 M26.7,89.5 L32.7,89.5 M46.4,84 L38.4,84 L38.4,95 L46.4,95 M50.1,95 L54.1,84 L58.1,95 M51.9,91 L56.3,91 M61.8,84 L61.8,95 L69.8,95 M73.5,84 L73.5,95 L81.5,95 M85.2,84 L93.2,84 L93.2,95 L85.2,95 Z" />
+    <path android:fillColor="#34D399" android:pathData="M54,6 C55,11 57,13 62,14 C57,15 55,17 54,22 C53,17 51,15 46,14 C51,13 53,11 54,6 Z" />
+    <path android:strokeColor="#0F2A1D" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M15,95 L15,84 L21,84 L23,86 L23,89 L21,91 L15,91 M19,91 L23,95 M34.7,84 L26.7,84 L26.7,95 L34.7,95 M26.7,89.5 L32.7,89.5 M46.4,84 L38.4,84 L38.4,95 L46.4,95 M50.1,95 L54.1,84 L58.1,95 M51.9,91 L56.3,91 M61.8,84 L61.8,95 L69.8,95 M73.5,84 L73.5,95 L81.5,95 M85.2,84 L93.2,84 L93.2,95 L85.2,95 Z" />
 </vector>
 """)
 
@@ -131,11 +131,11 @@ w("app/src/main/res/drawable/ic_cards.xml", """<?xml version="1.0" encoding="utf
 </vector>
 """)
 
-w("app/src/main/res/drawable/ic_quiz.xml", """<?xml version="1.0" encoding="utf-8"?>
+w("app/src/main/res/drawable/ic_progress.xml", """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M2,12 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 z M4,12 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 z M7,12 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0 z M9,12 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 z M10.8,12 a1.2,1.2 0 1 0 2.4,0 a1.2,1.2 0 1 0 -2.4,0 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M4,12 h4 v8 h-4 z M10,4 h4 v16 h-4 z M16,9 h4 v11 h-4 z" />
 </vector>
 """)
 
@@ -244,37 +244,29 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.TimeZone;
 
 public class MainActivity extends Activity {
 
     static final int M = LinearLayout.LayoutParams.MATCH_PARENT;
     static final int W = LinearLayout.LayoutParams.WRAP_CONTENT;
     static final int REQ_IMG = 11;
+    static final int DAILY_GOAL = 10;
     static final String[] CLASSES = {"Class 6-8", "Class 9-10", "Class 11-12 Science",
         "Class 11-12 Commerce", "College"};
 
     SharedPreferences sp;
     List<String[]> cards, notes, tasks, subs;
+    List<String[]> review = null;
     String cls, sub = "", name = null;
     ScrollView content;
     TextView[] tabs = new TextView[5];
     Drawable[] icons = new Drawable[5];
     TextView tvStreak, tvTimer, tvClass, tvHello, tvQuote;
     int tab = 0, idx = 0, animMode = 0;
-    boolean showAns = false, animateNext = false, fg = true, dark = true;
+    boolean showAns = false, animateNext = false, fg = true, dark = true, deckDone = false;
     String TX, SUB, GLASS, CHIP, NAVBG, OFF, MUTE, ACC, BG1, BG2, BG3;
     Random rnd = new Random();
-    int quizScore = 0, quizTotal = 0;
-    String[] qCard = null;
-    String picked = null;
-    boolean answered = false;
-    List<String> opts = new ArrayList<>();
-    List<String[]> testQs = new ArrayList<>();
-    List<String> tOpts = new ArrayList<>();
-    List<String[]> tWrong = new ArrayList<>();
-    List<String> tWrongPick = new ArrayList<>();
-    int tIdx = 0, tScore = 0;
-    boolean testDone = false;
     CountDownTimer timer;
     long totalMs = 25 * 60000L, leftMs = 25 * 60000L;
     boolean running = false;
@@ -342,13 +334,13 @@ public class MainActivity extends Activity {
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
             == Configuration.UI_MODE_NIGHT_YES;
         if (dark) {
-            TX = "#FFFFFF"; SUB = "#B8B5D9"; GLASS = "#1FFFFFFF"; CHIP = "#1FFFFFFF";
-            NAVBG = "#1F1B4D"; OFF = "#9A97C7"; MUTE = "#8E8BB5"; ACC = "#FF8FC0";
-            BG1 = "#0F0C29"; BG2 = "#302B63"; BG3 = "#24243E";
+            TX = "#FFFFFF"; SUB = "#A8B8AE"; GLASS = "#141C17"; CHIP = "#1A2A20";
+            NAVBG = "#0E1511"; OFF = "#7C8C82"; MUTE = "#6F7F75"; ACC = "#2EE59D";
+            BG1 = "#000000"; BG2 = "#050A07"; BG3 = "#000000";
         } else {
-            TX = "#1B1745"; SUB = "#6B6890"; GLASS = "#FFFFFF"; CHIP = "#EDE7FF";
-            NAVBG = "#FFFFFF"; OFF = "#8E8BB5"; MUTE = "#8E8BB5"; ACC = "#E0357F";
-            BG1 = "#FFF1F8"; BG2 = "#F3EDFF"; BG3 = "#EAF4FF";
+            TX = "#0F2A1D"; SUB = "#5B7266"; GLASS = "#FFFFFF"; CHIP = "#E3F5EB";
+            NAVBG = "#FFFFFF"; OFF = "#8AA095"; MUTE = "#8AA095"; ACC = "#0E9F6E";
+            BG1 = "#FFFFFF"; BG2 = "#F2FBF6"; BG3 = "#FFFFFF";
         }
     }
 
@@ -456,19 +448,63 @@ public class MainActivity extends Activity {
         } catch (Exception e) { }
     }
 
+    // ---------------- STATS, XP, STREAK ----------------
+    long day() {
+        long now = System.currentTimeMillis();
+        return (now + TimeZone.getDefault().getOffset(now)) / 86400000L;
+    }
+
     void bump() {
-        long day = System.currentTimeMillis() / 86400000L;
-        long last = sp.getLong("last", -5);
-        int s = sp.getInt("streak", 0);
-        if (day != last) {
-            s = (day == last + 1) ? s + 1 : 1;
-            sp.edit().putInt("streak", s).putLong("last", day).apply();
+        long d = day();
+        long last = sp.getLong("last8", -5);
+        int s = sp.getInt("streak8", 0);
+        if (d != last) {
+            s = (d == last + 1) ? s + 1 : 1;
+            sp.edit().putInt("streak8", s).putLong("last8", d).apply();
         }
         refreshStreak();
     }
 
+    void addXp(int n) {
+        sp.edit().putInt("xp8", sp.getInt("xp8", 0) + n).apply();
+        refreshStreak();
+    }
+
+    void recordCard(String subject, boolean ok) {
+        long d = day();
+        SharedPreferences.Editor e = sp.edit();
+        e.putInt("a_" + d, sp.getInt("a_" + d, 0) + 1);
+        e.putInt("sa_" + subject, sp.getInt("sa_" + subject, 0) + 1);
+        if (ok) {
+            e.putInt("r_" + d, sp.getInt("r_" + d, 0) + 1);
+            e.putInt("sr_" + subject, sp.getInt("sr_" + subject, 0) + 1);
+        }
+        e.apply();
+        addXp(ok ? 5 : 1);
+        bump();
+    }
+
+    int countOn(String prefix, long d) {
+        return sp.getInt(prefix + d, 0);
+    }
+
     void refreshStreak() {
-        tvStreak.setText("\uD83D\uDD25 " + sp.getInt("streak", 0));
+        if (tvStreak == null) return;
+        tvStreak.setText("\uD83D\uDD25 " + sp.getInt("streak8", 0) + "   \u26A1 " + sp.getInt("xp8", 0));
+    }
+
+    String quote() {
+        String[] q = {
+            "Rest today, shine tomorrow. A calm mind remembers more.",
+            "Small steps every day beat big plans someday.",
+            "You don't have to be perfect. Just keep showing up.",
+            "Every card you review makes you stronger.",
+            "Focus on progress, not on pressure.",
+            "Hard work feels heavy now and light on result day.",
+            "Today's effort is tomorrow's confidence."
+        };
+        int d = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1;
+        return "\u201C" + q[d] + "\u201D";
     }
 
     LinearLayout page() {
@@ -488,18 +524,6 @@ public class MainActivity extends Activity {
         return ll;
     }
 
-    String quote() {
-        String[] q = {
-            "Rest, recharge, then rise again. \u2728",
-            "Small steps every day beat big plans someday. \uD83D\uDE80",
-            "Your future self is watching. Make them proud. \uD83C\uDF1F",
-            "Tired is a signal to rest, not to quit. \uD83D\uDCAA",
-            "Choose what you want most over what you want now. \uD83C\uDFAF",
-            "One more chapter. One more question. One more win. \uD83D\uDD25",
-            "Progress, not perfection. Keep showing up. \uD83D\uDC9C"};
-        return q[Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1];
-    }
-
     Bitmap loadBmp(String path, int max) {
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
@@ -509,20 +533,24 @@ public class MainActivity extends Activity {
             while (o.outWidth / s > max * 2 || o.outHeight / s > max * 2) s *= 2;
             BitmapFactory.Options o2 = new BitmapFactory.Options();
             o2.inSampleSize = s;
-            Bitmap b = BitmapFactory.decodeFile(path, o2);
-            if (b == null) return null;
-            int ori = new ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
-            int deg = ori == 6 ? 90 : (ori == 3 ? 180 : (ori == 8 ? 270 : 0));
-            if (deg != 0) {
+            Bitmap bm = BitmapFactory.decodeFile(path, o2);
+            if (bm == null) return null;
+            int rot = 0;
+            try {
+                int ori = new ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
+                if (ori == 6) rot = 90; else if (ori == 3) rot = 180; else if (ori == 8) rot = 270;
+            } catch (Exception e) { }
+            if (rot != 0) {
                 Matrix m = new Matrix();
-                m.postRotate(deg);
-                b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+                m.postRotate(rot);
+                bm = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
             }
-            return b;
-        } catch (Exception | OutOfMemoryError e) {
+            return bm;
+        } catch (Exception e) {
             return null;
         }
-    }    // ---------------- CLASS + SUBJECTS ----------------
+    }
+    // ---------------- CLASS + SUBJECTS ----------------
     String[] defaultSubs(String cl) {
         if (cl.equals("Class 6-8"))
             return new String[]{"Maths", "Science", "English", "Social Science", "Hindi"};
@@ -535,98 +563,315 @@ public class MainActivity extends Activity {
         return new String[]{"Maths", "Programming", "Economics", "English", "General"};
     }
 
-    void addCard(String s, String q, String a) {
-        cards.add(new String[]{s, q, a, "0"});
+    void ac(String s, String... qa) {
+        for (int i = 0; i + 1 < qa.length; i += 2) cards.add(new String[]{s, qa[i], qa[i + 1], "0"});
     }
 
     void seedFor(String cl) {
-        if (sp.getBoolean("seed7_" + cl, false)) return;
+        if (sp.getBoolean("seed8_" + cl, false)) return;
         if (cl.equals("Class 6-8")) {
-            addCard("Maths", "Value of \u03C0 (approx)?", "3.14");
-            addCard("Maths", "What is \u221A144?", "12");
-            addCard("Maths", "What is 7\u00B2?", "49");
-            addCard("Maths", "Hard: LCM of 12 and 18?", "36");
-            addCard("Science", "Which gas do plants absorb?", "Carbon dioxide (CO\u2082)");
-            addCard("Science", "Chemical formula of water?", "H\u2082O");
-            addCard("Science", "Hard: Which part of a plant cell makes food?", "Chloroplast");
-            addCard("English", "Synonym of 'big'?", "Large");
-            addCard("English", "Antonym of 'ancient'?", "Modern");
-            addCard("English", "Hard: Plural of 'criterion'?", "Criteria");
-            addCard("Social Science", "First Prime Minister of India?", "Jawaharlal Nehru");
-            addCard("Social Science", "Longest river in India?", "Ganga");
-            addCard("Social Science", "Hard: Which empire built the Red Fort?", "Mughal Empire (Shah Jahan)");
-            addCard("Hindi", "Hindi word for 'sun'?", "Suraj");
-            addCard("Hindi", "Opposite of 'din' (day)?", "Raat (night)");
+            ac("Maths",
+                "Value of \u03C0 (approx)?", "3.14",
+                "What is \u221A144?", "12",
+                "What is 7\u00B2?", "49",
+                "LCM of 12 and 18?", "36",
+                "HCF of 24 and 36?", "12",
+                "Sum of the angles of a triangle?", "180\u00B0",
+                "Area of a rectangle?", "length \u00D7 breadth",
+                "25% as a fraction?", "1/4",
+                "Perimeter of a square with side a?", "4a",
+                "What is 5\u00B3?", "125");
+            ac("Science",
+                "Which gas do plants absorb?", "Carbon dioxide (CO\u2082)",
+                "Chemical formula of water?", "H\u2082O",
+                "Which part of a plant cell makes food?", "Chloroplast",
+                "Force that pulls objects towards Earth?", "Gravity",
+                "SI unit of force?", "Newton (N)",
+                "Boiling point of water?", "100\u00B0C",
+                "Water vapour turning into liquid is called?", "Condensation",
+                "Planet closest to the Sun?", "Mercury",
+                "Which organ pumps blood?", "Heart",
+                "Which gas do we breathe in?", "Oxygen (O\u2082)");
+            ac("English",
+                "Synonym of 'big'?", "Large",
+                "Antonym of 'ancient'?", "Modern",
+                "Plural of 'criterion'?", "Criteria",
+                "What is a noun?", "Name of a person, place or thing",
+                "Past tense of 'go'?", "Went",
+                "What is an adjective?", "A word that describes a noun",
+                "Plural of 'child'?", "Children",
+                "Opposite of 'brave'?", "Cowardly",
+                "Correct word: She ___ to school (go/goes)?", "goes",
+                "A word with the same meaning as another is a?", "Synonym");
+            ac("Social Science",
+                "First Prime Minister of India?", "Jawaharlal Nehru",
+                "Longest river in India?", "Ganga",
+                "Who built the Red Fort?", "Shah Jahan (Mughal Empire)",
+                "Capital of India?", "New Delhi",
+                "How many states does India have?", "28 (plus 8 Union Territories)",
+                "First President of India?", "Dr Rajendra Prasad",
+                "The Himalayas lie in which direction of India?", "North",
+                "The Gateway of India is in which city?", "Mumbai",
+                "The outermost layer of the Earth?", "Crust",
+                "Who wrote the Indian national anthem?", "Rabindranath Tagore");
+            ac("Hindi",
+                "Hindi word for 'sun'?", "Suraj",
+                "Hindi word for 'water'?", "Paani / Jal",
+                "Opposite of 'din' (day)?", "Raat (night)",
+                "Hindi word for 'mother'?", "Maa",
+                "Hindi word for 'book'?", "Kitaab / Pustak",
+                "What does 'gyaan' mean?", "Knowledge",
+                "Hindi word for 'tree'?", "Ped / Vriksh",
+                "Hindi word for 'fire'?", "Aag",
+                "Hindi word for 'moon'?", "Chaand / Chandra",
+                "Hindi word for 'sky'?", "Aakaash");
         } else if (cl.equals("Class 9-10")) {
-            addCard("Maths", "Area of a circle?", "\u03C0r\u00B2");
-            addCard("Maths", "(a + b)\u00B2 = ?", "a\u00B2 + 2ab + b\u00B2");
-            addCard("Maths", "Quadratic formula?", "x = (\u2212b \u00B1 \u221A(b\u00B2 \u2212 4ac)) / 2a");
-            addCard("Maths", "Hard: sin\u00B2\u03B8 + cos\u00B2\u03B8 = ?", "1");
-            addCard("Science", "SI unit of force?", "Newton (N)");
-            addCard("Science", "Formula for speed?", "Distance \u00F7 Time");
-            addCard("Science", "Hard: Newton's second law?", "F = m \u00D7 a");
-            addCard("Social Science", "Year India became independent?", "1947");
-            addCard("Social Science", "Chairman of the Drafting Committee of the Constitution?", "Dr B. R. Ambedkar");
-            addCard("Social Science", "Hard: The French Revolution began in?", "1789");
-            addCard("English", "Past tense of 'go'?", "Went");
-            addCard("English", "Hard: What is an oxymoron?", "Two opposite words together, like 'deafening silence'");
-            addCard("Hindi", "Hindi word for 'water'?", "Jal / Paani");
-            addCard("Hindi", "Hard: 'Alankar' means?", "Figure of speech (ornament)");
+            ac("Maths",
+                "Area of a circle?", "\u03C0r\u00B2",
+                "(a + b)\u00B2 = ?", "a\u00B2 + 2ab + b\u00B2",
+                "Quadratic formula?", "x = (\u2212b \u00B1 \u221A(b\u00B2 \u2212 4ac)) / 2a",
+                "sin\u00B2\u03B8 + cos\u00B2\u03B8 = ?", "1",
+                "Sum of first n natural numbers?", "n(n + 1) / 2",
+                "Volume of a sphere?", "(4/3)\u03C0r\u00B3",
+                "Pythagoras theorem?", "a\u00B2 + b\u00B2 = c\u00B2",
+                "nth term of an AP?", "a + (n \u2212 1)d",
+                "tan 45\u00B0 = ?", "1",
+                "Discriminant of a quadratic?", "b\u00B2 \u2212 4ac");
+            ac("Science",
+                "SI unit of force?", "Newton (N)",
+                "Formula for speed?", "Distance \u00F7 Time",
+                "Newton's second law?", "F = m \u00D7 a",
+                "SI unit of work?", "Joule (J)",
+                "Chemical formula of common salt?", "NaCl",
+                "pH of pure water?", "7",
+                "Acceleration due to gravity on Earth?", "9.8 m/s\u00B2",
+                "Ohm's law?", "V = I \u00D7 R",
+                "Gas released when a metal reacts with an acid?", "Hydrogen (H\u2082)",
+                "Powerhouse of the cell?", "Mitochondria");
+            ac("Social Science",
+                "Year India became independent?", "1947",
+                "Chairman of the Drafting Committee of the Constitution?", "Dr B. R. Ambedkar",
+                "The French Revolution began in?", "1789",
+                "Who led the Dandi (Salt) March in 1930?", "Mahatma Gandhi",
+                "World War I began in?", "1914",
+                "Largest Indian state by area?", "Rajasthan",
+                "Which soil is best for cotton?", "Black soil",
+                "Constitutional head of the Indian state?", "The President",
+                "The Tropic of Cancer passes through how many Indian states?", "8",
+                "The RBI was founded in?", "1935");
+            ac("English",
+                "Past tense of 'go'?", "Went",
+                "'As brave as a lion' is which figure of speech?", "Simile",
+                "A metaphor is?", "A direct comparison without 'like' or 'as'",
+                "Passive voice of 'She writes a letter'?", "A letter is written by her",
+                "Synonym of 'abundant'?", "Plentiful",
+                "Antonym of 'generous'?", "Stingy",
+                "Correct form: He (don't / doesn't) like tea?", "doesn't",
+                "Plural of 'phenomenon'?", "Phenomena",
+                "Who wrote 'Gitanjali'?", "Rabindranath Tagore",
+                "What is an oxymoron?", "Two opposite words together, like 'deafening silence'");
+            ac("Hindi",
+                "What does 'Alankar' mean?", "Figure of speech (ornament)",
+                "Who wrote 'Godaan'?", "Premchand",
+                "What is 'Sandhi'?", "Joining of two words or sounds",
+                "What is 'Samaas'?", "Compounding of words",
+                "What does 'Vilom' mean?", "Opposite word (antonym)",
+                "What does 'Paryayvachi' mean?", "Synonym",
+                "Who wrote 'Kamayani'?", "Jaishankar Prasad",
+                "What is a 'Muhavra'?", "Idiom",
+                "What is 'Sarvanaam'?", "Pronoun",
+                "What is 'Kriya'?", "Verb");
         } else if (cl.equals("Class 11-12 Science")) {
-            addCard("Physics", "SI unit of power?", "Watt (W)");
-            addCard("Physics", "Kinetic energy formula?", "\u00BD m v\u00B2");
-            addCard("Physics", "Ohm's law?", "V = I R");
-            addCard("Physics", "Hard: Escape velocity of Earth (approx)?", "11.2 km/s");
-            addCard("Chemistry", "Atomic number of Carbon?", "6");
-            addCard("Chemistry", "Avogadro's number?", "6.022 \u00D7 10\u00B2\u00B3");
-            addCard("Chemistry", "Hard: Hybridisation of carbon in CH\u2084?", "sp\u00B3");
-            addCard("Maths", "d/dx (sin x) = ?", "cos x");
-            addCard("Maths", "\u222B (1/x) dx = ?", "ln|x| + C");
-            addCard("Maths", "Hard: lim (x\u21920) sin x / x = ?", "1");
-            addCard("Maths", "Hard: e^(i\u03C0) + 1 = ?", "0");
-            addCard("Biology", "Powerhouse of the cell?", "Mitochondria");
-            addCard("Biology", "Number of chromosomes in a human cell?", "46");
-            addCard("Biology", "Hard: Enzyme that unwinds DNA?", "Helicase");
-            addCard("English", "Who wrote Hamlet?", "William Shakespeare");
-            addCard("English", "Hard: Meaning of 'ephemeral'?", "Lasting a very short time");
+            ac("Physics",
+                "SI unit of power?", "Watt (W)",
+                "Kinetic energy formula?", "\u00BD m v\u00B2",
+                "Ohm's law?", "V = I R",
+                "Escape velocity of Earth (approx)?", "11.2 km/s",
+                "Speed of light in vacuum?", "3 \u00D7 10\u2078 m/s",
+                "SI unit of capacitance?", "Farad (F)",
+                "SI unit of frequency?", "Hertz (Hz)",
+                "Work done by a force?", "W = F d cos\u03B8",
+                "Lens formula?", "1/v \u2212 1/u = 1/f",
+                "Momentum formula?", "p = m v");
+            ac("Chemistry",
+                "Atomic number of Carbon?", "6",
+                "Avogadro's number?", "6.022 \u00D7 10\u00B2\u00B3",
+                "Hybridisation of carbon in CH\u2084?", "sp\u00B3",
+                "A solution with pH less than 7 is?", "Acidic",
+                "Noble gases belong to which group?", "Group 18",
+                "Chemical formula of ammonia?", "NH\u2083",
+                "Shape of a methane molecule?", "Tetrahedral",
+                "Ideal gas equation?", "PV = nRT",
+                "Molar mass of water?", "18 g/mol",
+                "Which element has the symbol Fe?", "Iron");
+            ac("Maths",
+                "d/dx (sin x) = ?", "cos x",
+                "\u222B (1/x) dx = ?", "ln|x| + C",
+                "lim (x\u21920) sin x / x = ?", "1",
+                "e^(i\u03C0) + 1 = ?", "0",
+                "d/dx (e^x) = ?", "e^x",
+                "\u222B x dx = ?", "x\u00B2/2 + C",
+                "sin 2\u03B8 = ?", "2 sin\u03B8 cos\u03B8",
+                "d/dx (ln x) = ?", "1/x",
+                "Determinant of [[a, b], [c, d]]?", "ad \u2212 bc",
+                "nCr = ?", "n! / (r! (n \u2212 r)!)");
+            ac("Biology",
+                "Powerhouse of the cell?", "Mitochondria",
+                "Number of chromosomes in a human cell?", "46",
+                "Enzyme that unwinds DNA?", "Helicase",
+                "DNA stands for?", "Deoxyribonucleic acid",
+                "Site of photosynthesis?", "Chloroplast",
+                "Universal blood donor?", "O negative",
+                "Basic unit of heredity?", "Gene",
+                "Hormone that lowers blood sugar?", "Insulin",
+                "Cell division that produces gametes?", "Meiosis",
+                "Main pigment of photosynthesis?", "Chlorophyll");
+            ac("English",
+                "Who wrote Hamlet?", "William Shakespeare",
+                "Meaning of 'ephemeral'?", "Lasting a very short time",
+                "Who wrote 'Pride and Prejudice'?", "Jane Austen",
+                "What is a soliloquy?", "A character speaking thoughts aloud, alone",
+                "Synonym of 'benevolent'?", "Kind",
+                "What is irony?", "Saying the opposite of what you mean",
+                "Who wrote '1984'?", "George Orwell",
+                "What is hyperbole?", "Deliberate exaggeration",
+                "What is alliteration?", "Repeated starting consonant sounds",
+                "Antonym of 'verbose'?", "Concise");
         } else if (cl.equals("Class 11-12 Commerce")) {
-            addCard("Accountancy", "Accounting equation?", "Assets = Liabilities + Equity");
-            addCard("Accountancy", "Hard: Straight-line depreciation?", "(Cost \u2212 Scrap value) \u00F7 Useful life");
-            addCard("Business Studies", "SWOT stands for?", "Strengths, Weaknesses, Opportunities, Threats");
-            addCard("Business Studies", "Hard: Who gave the 14 principles of management?", "Henri Fayol");
-            addCard("Economics", "What is GDP?", "Total value of goods and services produced in a country");
-            addCard("Economics", "Law of demand?", "Price \u2191, quantity demanded \u2193");
-            addCard("Economics", "Hard: Price elasticity of demand?", "% change in quantity \u00F7 % change in price");
-            addCard("Maths", "15% of 200?", "30");
-            addCard("Maths", "Hard: Compound interest amount?", "A = P(1 + r/n)^(nt)");
-            addCard("English", "Who wrote Hamlet?", "William Shakespeare");
+            ac("Accountancy",
+                "Accounting equation?", "Assets = Liabilities + Equity",
+                "Straight-line depreciation?", "(Cost \u2212 Scrap value) \u00F7 Useful life",
+                "Principle of double entry?", "Every debit has an equal credit",
+                "Which type of account is Land?", "Real account",
+                "Purpose of a trial balance?", "Check that debit and credit totals match",
+                "Goodwill is what kind of asset?", "Intangible asset",
+                "Closing stock appears under?", "Current assets",
+                "Gross profit = ?", "Net sales \u2212 Cost of goods sold",
+                "Current ratio formula?", "Current assets \u00F7 Current liabilities",
+                "Capital minus liabilities leaves?", "Net assets (owner's equity)");
+            ac("Business Studies",
+                "SWOT stands for?", "Strengths, Weaknesses, Opportunities, Threats",
+                "Who gave the 14 principles of management?", "Henri Fayol",
+                "What is planning?", "Deciding in advance what to do and how",
+                "Father of scientific management?", "F. W. Taylor",
+                "The 4 Ps of marketing?", "Product, Price, Place, Promotion",
+                "SEBI regulates which market?", "Securities market",
+                "Sole proprietorship means?", "A business owned and run by one person",
+                "Maximum members in a private company?", "200",
+                "Minimum members in a public company?", "7",
+                "Controlling means?", "Comparing actual results with plans");
+            ac("Economics",
+                "What is GDP?", "Total value of goods and services produced in a country",
+                "Law of demand?", "Price \u2191, quantity demanded \u2193",
+                "Price elasticity of demand?", "% change in quantity \u00F7 % change in price",
+                "What is inflation?", "Sustained rise in the general price level",
+                "Central bank of India?", "Reserve Bank of India (RBI)",
+                "What is opportunity cost?", "Value of the next best alternative given up",
+                "Law of supply?", "Price \u2191, quantity supplied \u2191",
+                "What does scarcity mean?", "Limited resources but unlimited wants",
+                "GDP per capita = ?", "GDP \u00F7 Population",
+                "Fiscal policy is made by?", "The government (taxes and spending)");
+            ac("Maths",
+                "15% of 200?", "30",
+                "Compound interest amount?", "A = P(1 + r/n)^(nt)",
+                "Simple interest?", "SI = (P \u00D7 R \u00D7 T) / 100",
+                "Profit percentage?", "(Profit \u00F7 Cost price) \u00D7 100",
+                "Mean of 2, 4, 6?", "4",
+                "Selling price if CP = 200 and profit = 10%?", "220",
+                "\u221A169 = ?", "13",
+                "20% of 50?", "10",
+                "2\u00B3 \u00D7 2\u00B2 = ?", "2\u2075 = 32",
+                "Average formula?", "Sum of values \u00F7 Number of values");
+            ac("English",
+                "Who wrote Hamlet?", "William Shakespeare",
+                "Synonym of 'concise'?", "Brief",
+                "A formal letter ends with?", "Yours faithfully / Yours sincerely",
+                "Passive of 'He wrote a letter'?", "A letter was written by him",
+                "Plural of 'analysis'?", "Analyses",
+                "Antonym of 'expand'?", "Contract",
+                "Meaning of 'ubiquitous'?", "Found everywhere",
+                "What is a memo?", "A short written message within an office",
+                "Noun form of 'decide'?", "Decision",
+                "Neither of them (is / are) ready?", "is");
         } else {
-            addCard("Maths", "\u222B (1/x) dx = ?", "ln|x| + C");
-            addCard("Maths", "Derivative of e^x?", "e^x");
-            addCard("Maths", "Hard: Determinant of [[a, b], [c, d]]?", "ad \u2212 bc");
-            addCard("Programming", "CPU stands for?", "Central Processing Unit");
-            addCard("Programming", "Hard: Time complexity of binary search?", "O(log n)");
-            addCard("Economics", "Law of demand?", "Price \u2191, quantity demanded \u2193");
-            addCard("Economics", "Hard: What is opportunity cost?", "Value of the next best alternative given up");
-            addCard("English", "What is a thesis statement?", "The main argument of an essay");
-            addCard("General", "GPA stands for?", "Grade Point Average");
+            ac("Maths",
+                "\u222B (1/x) dx = ?", "ln|x| + C",
+                "d/dx (e^x) = ?", "e^x",
+                "Determinant of [[a, b], [c, d]]?", "ad \u2212 bc",
+                "Eigenvalue equation?", "A v = \u03BB v",
+                "What is variance?", "Average of squared deviations from the mean",
+                "d/dx (x^n) = ?", "n x^(n \u2212 1)",
+                "Infinite geometric series sum (|r| < 1)?", "a / (1 \u2212 r)",
+                "Bayes' theorem?", "P(A|B) = P(B|A) P(A) / P(B)",
+                "\u222B cos x dx = ?", "sin x + C",
+                "Standard deviation is?", "The square root of variance");
+            ac("Programming",
+                "CPU stands for?", "Central Processing Unit",
+                "Time complexity of binary search?", "O(log n)",
+                "HTML stands for?", "HyperText Markup Language",
+                "Which data structure is LIFO?", "Stack",
+                "Which data structure is FIFO?", "Queue",
+                "What is encapsulation?", "Bundling data with the methods that use it",
+                "Time complexity of linear search?", "O(n)",
+                "SQL stands for?", "Structured Query Language",
+                "What is recursion?", "A function that calls itself",
+                "Decimal 5 in binary?", "101");
+            ac("Economics",
+                "Law of demand?", "Price \u2191, quantity demanded \u2193",
+                "What is opportunity cost?", "Value of the next best alternative given up",
+                "What is GDP?", "Total value of goods and services produced in a country",
+                "What is inflation?", "Sustained rise in the general price level",
+                "What is a monopoly?", "A market with a single seller",
+                "Perfect competition means?", "Many sellers with identical products",
+                "Slope of a normal demand curve?", "Downward",
+                "What is a recession?", "A period of falling economic activity",
+                "Fiscal policy means?", "Government taxes and spending",
+                "Monetary policy is run by?", "The central bank");
+            ac("English",
+                "What is a thesis statement?", "The main argument of an essay",
+                "What is plagiarism?", "Using someone's work without credit",
+                "APA stands for?", "American Psychological Association",
+                "What is a citation?", "A credit that points to your source",
+                "What is an abstract?", "A short summary of a paper",
+                "What is paraphrasing?", "Restating an idea in your own words",
+                "Synonym of 'meticulous'?", "Careful",
+                "What is active voice?", "The subject does the action",
+                "What is a topic sentence?", "The main idea of a paragraph",
+                "What is proofreading?", "Checking for errors before submitting");
+            ac("General",
+                "GPA stands for?", "Grade Point Average",
+                "CGPA stands for?", "Cumulative Grade Point Average",
+                "What is the Pomodoro technique?", "25 min focus, then a 5 min break",
+                "What is active recall?", "Testing yourself from memory",
+                "What is spaced repetition?", "Reviewing at growing time gaps",
+                "Recommended sleep for adults?", "7 to 9 hours",
+                "CV stands for?", "Curriculum Vitae",
+                "RAM stands for?", "Random Access Memory",
+                "PDF stands for?", "Portable Document Format",
+                "What does Ctrl + C do?", "Copy");
         }
-        notes.add(new String[]{defaultSubs(cl)[0], "Welcome to Recallo",
-            "Write notes here, or add a photo of your handwritten notes. Tap a note to open it."});
+        if (notes.isEmpty()) {
+            notes.add(new String[]{defaultSubs(cl)[0], "Welcome to Recallo",
+                "Write notes here, or add a photo of your handwritten notes. Tap a note to open it."});
+            write("n4", notes);
+        }
         if (tasks.isEmpty()) {
             tasks.add(new String[]{"Review 10 flashcards", "0"});
-            tasks.add(new String[]{"Take a Test yourself quiz", "0"});
+            tasks.add(new String[]{"Finish one focus session", "0"});
             write("t4", tasks);
         }
-        write("c4", cards);
-        write("n4", notes);
-        sp.edit().putBoolean("seed7_" + cl, true).apply();
+        write("c8", cards);
+        sp.edit().putBoolean("seed8_" + cl, true).apply();
     }
 
     List<String[]> subjCards() {
         List<String[]> l = new ArrayList<>();
         for (String[] s : cards) if (s[0].equals(sub)) l.add(s);
         return l;
+    }
+
+    List<String[]> deck() {
+        return review != null ? review : subjCards();
     }
 
     void ensureSub() {
@@ -644,12 +889,13 @@ public class MainActivity extends Activity {
             boolean on = s[0].equals(sub);
             TextView chip = text(s[0], 14, on ? "#FFFFFF" : SUB, true);
             chip.setPadding(dp(16), dp(9), dp(16), dp(9));
-            chip.setBackground(on ? grad("#FF4F9A", "#7C3AED", 20) : rounded(c(CHIP), 20));
+            chip.setBackground(on ? grad("#10B981", "#065F46", 20) : rounded(c(CHIP), 20));
             chip.setOnClickListener(v -> {
                 sub = s[0];
                 idx = 0;
                 showAns = false;
-                qCard = null;
+                review = null;
+                deckDone = false;
                 onPick.run();
             });
             chip.setOnLongClickListener(v -> {
@@ -660,7 +906,9 @@ public class MainActivity extends Activity {
                         subs.remove(s);
                         write("s4", subs);
                         ensureSub();
-                        qCard = null;
+                        review = null;
+                        deckDone = false;
+                        idx = 0;
                         onPick.run();
                     }).setNegativeButton("Cancel", null).show();
                 return true;
@@ -669,7 +917,7 @@ public class MainActivity extends Activity {
         }
         TextView plus = text("+ Subject", 14, ACC, true);
         plus.setPadding(dp(16), dp(9), dp(16), dp(9));
-        plus.setBackground(rounded(c("#33FF4F9A"), 20));
+        plus.setBackground(rounded(c(dark ? "#332EE59D" : "#2210B981"), 20));
         plus.setOnClickListener(v -> {
             final EditText e = field("Subject name");
             new AlertDialog.Builder(this).setTitle("New subject").setView(dialogBox(e))
@@ -679,7 +927,8 @@ public class MainActivity extends Activity {
                     subs.add(new String[]{n});
                     sub = n;
                     idx = 0;
-                    qCard = null;
+                    review = null;
+                    deckDone = false;
                     write("s4", subs);
                     onPick.run();
                 }).setNegativeButton("Cancel", null).show();
@@ -706,7 +955,7 @@ public class MainActivity extends Activity {
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         if (name != null) e.setText(name);
         ll.addView(e, lp(M, W, 0, 0, 0, dp(20)));
-        Button go = pill(name == null ? "Continue" : "Save name", "#FF4F9A");
+        Button go = pill(name == null ? "Continue" : "Save name", "#10B981");
         go.setOnClickListener(v -> {
             String n = e.getText().toString().trim();
             if (n.isEmpty()) {
@@ -727,17 +976,17 @@ public class MainActivity extends Activity {
         ll.addView(text("Settings \u2699", 24, TX, true), lp(M, W, 0, 0, 0, dp(16)));
         ll.addView(text("Name", 13, SUB, true));
         ll.addView(text(name == null ? "-" : name, 20, TX, true), lp(M, W, 0, 0, 0, dp(8)));
-        Button en = pill("Change name", "#3A3380");
+        Button en = pill("Change name", "#4B8B72");
         en.setOnClickListener(v -> showNamePage());
         ll.addView(en, lp(M, dp(58), 0, 0, 0, dp(20)));
         ll.addView(text("Class", 13, SUB, true));
         ll.addView(text(cls == null ? "-" : cls, 20, TX, true), lp(M, W, 0, 0, 0, dp(8)));
-        Button ec = pill("Change class", "#7C3AED");
+        Button ec = pill("Change class", "#0B6B4F");
         ec.setOnClickListener(v -> showClassPicker());
         ll.addView(ec, lp(M, dp(58), 0, 0, 0, dp(20)));
-        ll.addView(text("Theme follows your phone's light or dark mode.", 13, SUB, false),
-            lp(M, W, 0, 0, 0, dp(20)));
-        Button back = pill("Back to study", "#FF4F9A");
+        ll.addView(text("Theme follows your phone: white and green in light mode, black and green in dark mode.",
+            13, SUB, false), lp(M, W, 0, 0, 0, dp(20)));
+        Button back = pill("Back to study", "#10B981");
         back.setOnClickListener(v -> selectTab(tab));
         ll.addView(back, lp(M, dp(58), 0, 0, 0, 0));
     }
@@ -749,34 +998,27 @@ public class MainActivity extends Activity {
         ll.addView(text("We'll set up your subjects.", 15, SUB, false),
             lp(M, W, 0, dp(4), 0, dp(20)));
         for (final String cl : CLASSES) {
-            Button b = pill(cl, "#3A3380");
+            Button b = pill(cl, "#4B8B72");
             b.setOnClickListener(v -> setClass(cl));
             ll.addView(b, lp(M, W, 0, 0, 0, dp(10)));
         }
     }
-
-    void setClass(String cl) {
-        cls = cl;
-        sp.edit().putString("cls", cl).apply();
-        subs = new ArrayList<>();
-        for (String s : defaultSubs(cl)) subs.add(new String[]{s});
-        write("s4", subs);
-        sub = subs.get(0)[0];
-        seedFor(cl);
-        tvClass.setText(cl + " \u25BE");
-        qCard = null;
-        idx = 0;
-        showAns = false;
-        selectTab(0);
-    }    // ---------------- CARDS ----------------
+    // ---------------- CARDS ----------------
     void showCards() {
         LinearLayout ll = page();
         ll.addView(subjectBar(() -> showCards()), lp(M, W, 0, 0, 0, dp(12)));
-        final List<String[]> list = subjCards();
-        int known = 0;
-        for (String[] s : list) if (s[3].equals("1")) known++;
-        ll.addView(text("\u2705  " + known + "/" + list.size() + " mastered   \u2022   tap the card to flip",
-            13, SUB, false), lp(M, W, 0, 0, 0, dp(12)));
+        final List<String[]> list = deck();
+        if (!list.isEmpty() && deckDone) {
+            showDeckDone(ll);
+            return;
+        }
+        if (idx >= list.size()) idx = 0;
+        String info = list.isEmpty() ? "0 cards"
+            : "Card " + (idx + 1) + " of " + list.size() + "   \u2022   tap the card to flip";
+        if (review != null) info = "\uD83D\uDD01 Reviewing your 'Again' cards   \u2022   " + info;
+        ll.addView(text(info, 13, SUB, false), lp(M, W, 0, 0, 0, dp(12)));
+        ll.addView(progBar(list.isEmpty() ? 0 : idx * 100 / list.size(), "#10B981", dark ? "#1A2A20" : "#D5EDE0"),
+            lp(M, dp(8), 0, 0, 0, dp(14)));
 
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -785,7 +1027,7 @@ public class MainActivity extends Activity {
         box.setMinimumHeight(dp(280));
         box.setElevation(dp(12));
         box.setCameraDistance(12000f * getResources().getDisplayMetrics().density);
-        box.setBackground(grad("#FF4F9A", "#7C3AED", 30));
+        box.setBackground(grad("#10B981", "#065F46", 30));
         TextView label = text("", 12, "#D9FFFFFF", true);
         label.setLetterSpacing(0.2f);
         TextView body = text("", 26, "#FFFFFF", true);
@@ -794,7 +1036,6 @@ public class MainActivity extends Activity {
             label.setText(sub.toUpperCase());
             body.setText("No cards in " + sub + " yet. Tap + Add card!");
         } else {
-            if (idx >= list.size()) idx = 0;
             String[] cd = list.get(idx);
             label.setText((showAns ? "ANSWER" : "QUESTION") + "  \u2022  " + sub.toUpperCase());
             body.setText(showAns ? cd[2] : cd[1]);
@@ -820,17 +1061,19 @@ public class MainActivity extends Activity {
         animMode = 0;
 
         LinearLayout row = new LinearLayout(this);
-        Button again = pill("Again", "#FF5C7A");
-        Button got = pill("Got it \u2713", "#14B8A6");
-        row.addView(again, lp(0, dp(58), 0, 0, dp(8), 0));
-        row.addView(got, lp(0, dp(58), dp(8), 0, 0, 0));
-        ((LinearLayout.LayoutParams) again.getLayoutParams()).weight = 1f;
-        ((LinearLayout.LayoutParams) got.getLayoutParams()).weight = 1f;
+        Button again = pill("Again", "#E5484D");
+        Button got = pill("Got it \u2713", "#10B981");
+        LinearLayout.LayoutParams pa = lp(0, dp(58), 0, 0, dp(8), 0);
+        pa.weight = 1f;
+        LinearLayout.LayoutParams pg = lp(0, dp(58), dp(8), 0, 0, 0);
+        pg.weight = 1f;
+        row.addView(again, pa);
+        row.addView(got, pg);
         again.setOnClickListener(v -> answerCard(false));
         got.setOnClickListener(v -> answerCard(true));
         ll.addView(row);
 
-        Button add = pill("+ Add card", "#7C3AED");
+        Button add = pill("+ Add card", "#0B6B4F");
         add.setOnClickListener(v -> cardDialog());
         ll.addView(add, lp(M, dp(58), 0, dp(16), 0, 0));
 
@@ -838,15 +1081,16 @@ public class MainActivity extends Activity {
         del.setGravity(Gravity.CENTER);
         del.setPadding(0, dp(16), 0, dp(8));
         del.setOnClickListener(v -> {
-            final List<String[]> l = subjCards();
+            final List<String[]> l = deck();
             if (l.isEmpty() || idx >= l.size()) return;
             new AlertDialog.Builder(this).setTitle("Delete this card?")
                 .setPositiveButton("Delete", (d, x) -> {
                     cards.remove(l.get(idx));
                     idx = 0;
                     showAns = false;
-                    qCard = null;
-                    write("c4", cards);
+                    review = null;
+                    deckDone = false;
+                    write("c8", cards);
                     showCards();
                 }).setNegativeButton("Cancel", null).show();
         });
@@ -854,20 +1098,69 @@ public class MainActivity extends Activity {
     }
 
     void answerCard(boolean got) {
-        List<String[]> l = subjCards();
+        List<String[]> l = deck();
         if (l.isEmpty()) return;
         if (idx >= l.size()) idx = 0;
-        l.get(idx)[3] = got ? "1" : "0";
-        if (got) bump();
-        write("c4", cards);
-        int n = l.size();
-        for (int i = 0; i < n; i++) {
-            idx = (idx + 1) % n;
-            if (l.get(idx)[3].equals("0")) break;
-        }
+        String[] cd = l.get(idx);
+        cd[3] = got ? "1" : "0";
+        recordCard(cd[0], got);
+        write("c8", cards);
+        idx++;
         showAns = false;
+        if (idx >= l.size()) {
+            deckDone = true;
+            addXp(10);
+        }
         animMode = 2;
         showCards();
+    }
+
+    void showDeckDone(LinearLayout ll) {
+        List<String[]> all = subjCards();
+        int known = 0;
+        for (String[] s : all) if (s[3].equals("1")) known++;
+        final int missed = all.size() - known;
+        int pct = all.isEmpty() ? 0 : known * 100 / all.size();
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(dp(24), dp(30), dp(24), dp(30));
+        card.setBackground(grad("#10B981", "#065F46", 30));
+        card.setElevation(dp(10));
+        card.addView(text("\uD83C\uDF89 Deck finished!", 24, "#FFFFFF", true));
+        card.addView(text(known + " / " + all.size() + " mastered", 34, "#FFFFFF", true), lp(W, W, 0, dp(10), 0, 0));
+        card.addView(text(pct + "%   \u2022   +10 XP", 16, "#D9FFFFFF", true), lp(W, W, 0, dp(6), 0, 0));
+        ll.addView(card, lp(M, W, 0, 0, 0, dp(18)));
+
+        if (missed > 0) {
+            Button rv = pill("Review my 'Again' cards (" + missed + ")", "#10B981");
+            rv.setOnClickListener(v -> {
+                review = new ArrayList<>();
+                for (String[] s : subjCards()) if (s[3].equals("0")) review.add(s);
+                idx = 0;
+                showAns = false;
+                deckDone = false;
+                animateNext = true;
+                showCards();
+            });
+            ll.addView(rv, lp(M, dp(58), 0, 0, 0, dp(10)));
+        }
+        Button rs = pill("Restart deck", "#0B6B4F");
+        rs.setOnClickListener(v -> {
+            for (String[] s : subjCards()) s[3] = "0";
+            write("c8", cards);
+            review = null;
+            idx = 0;
+            showAns = false;
+            deckDone = false;
+            animateNext = true;
+            showCards();
+        });
+        ll.addView(rs, lp(M, dp(58), 0, 0, 0, dp(10)));
+        Button pr = pill("See my progress", "#4B8B72");
+        pr.setOnClickListener(v -> selectTab(1));
+        ll.addView(pr, lp(M, dp(58), 0, 0, 0, 0));
     }
 
     void cardDialog() {
@@ -882,222 +1175,133 @@ public class MainActivity extends Activity {
                     return;
                 }
                 cards.add(new String[]{sub, qs, as, "0"});
+                review = null;
+                deckDone = false;
                 idx = subjCards().size() - 1;
                 showAns = false;
-                qCard = null;
-                write("c4", cards);
+                write("c8", cards);
                 showCards();
             }).setNegativeButton("Cancel", null).show();
     }
 
-    // ---------------- QUIZ ----------------
-    List<String> makeOpts(String[] card) {
-        String right = card[2];
-        List<String> same = new ArrayList<>();
-        List<String> other = new ArrayList<>();
-        for (String[] cd : cards) {
-            String a = cd[2];
-            if (a.equals(right) || same.contains(a) || other.contains(a)) continue;
-            if (cd[0].equals(card[0])) same.add(a); else other.add(a);
-        }
-        Collections.shuffle(same);
-        Collections.shuffle(other);
-        List<String> o = new ArrayList<>();
-        o.add(right);
-        for (String a : same) if (o.size() < 4) o.add(a);
-        for (String a : other) if (o.size() < 4) o.add(a);
-        Collections.shuffle(o);
-        return o;
+    View progBar(int pct, String fill, String bg) {
+        LinearLayout b = new LinearLayout(this);
+        b.setBackground(rounded(c(bg), 6));
+        View f = new View(this);
+        f.setBackground(rounded(c(fill), 6));
+        b.addView(f, new LinearLayout.LayoutParams(0, dp(8), Math.max(pct, 0)));
+        b.addView(new View(this), new LinearLayout.LayoutParams(0, dp(8), Math.max(100 - pct, 0)));
+        return b;
     }
 
-    void newQuiz() {
-        List<String[]> l = subjCards();
-        qCard = l.get(rnd.nextInt(l.size()));
-        opts = makeOpts(qCard);
-        answered = false;
-        picked = null;
-    }
-
-    void showQuiz() {
+    // ---------------- PROGRESS ----------------
+    void showProgress() {
         LinearLayout ll = page();
-        ll.addView(subjectBar(() -> {
-            qCard = null;
-            showQuiz();
-        }), lp(M, W, 0, 0, 0, dp(12)));
-        Button tb = pill("\uD83D\uDCDD Test yourself", "#FF4F9A");
-        tb.setOnClickListener(v -> {
-            animateNext = true;
-            showTestSetup();
-        });
-        ll.addView(tb, lp(M, dp(54), 0, 0, 0, dp(14)));
-        if (subjCards().isEmpty() || cards.size() < 3) {
-            ll.addView(text("Add cards for " + sub + " first. You need at least 3 cards in total for quiz mode.",
-                16, TX, true));
-            return;
+        ll.addView(text("Your Progress \uD83D\uDCC8", 24, TX, true), lp(M, W, 0, 0, 0, dp(14)));
+        long d = day();
+        String[] dn = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+        int sumR = 0, sumA = 0, max = 5;
+        int[] val = new int[7];
+        String[] lab = new String[7];
+        for (int i = 6; i >= 0; i--) {
+            int r = countOn("r_", d - i);
+            int a = countOn("a_", d - i);
+            val[6 - i] = r;
+            sumR += r;
+            sumA += a;
+            if (r > max) max = r;
+            Calendar cal = Calendar.getInstance();
+            cal.add(Calendar.DAY_OF_YEAR, -i);
+            lab[6 - i] = dn[cal.get(Calendar.DAY_OF_WEEK) - 1];
         }
-        if (qCard == null || !cards.contains(qCard) || !qCard[0].equals(sub) || opts.isEmpty()) newQuiz();
-        final String right = qCard[2];
+        int acc = sumA == 0 ? 0 : sumR * 100 / sumA;
 
-        ll.addView(text("\uD83C\uDFAF  Score " + quizScore + "/" + quizTotal, 14, SUB, true),
-            lp(M, W, 0, 0, 0, dp(12)));
-        TextView qv = text(qCard[1], 24, "#FFFFFF", true);
-        qv.setGravity(Gravity.CENTER);
-        qv.setPadding(dp(24), dp(36), dp(24), dp(36));
-        qv.setBackground(grad("#7C3AED", "#2BD2FF", 28));
-        ll.addView(qv, lp(M, W, 0, 0, 0, dp(18)));
-
-        for (final String o : opts) {
-            String color = "#3A3380";
-            if (answered) {
-                if (o.equals(right)) color = "#14B8A6";
-                else if (o.equals(picked)) color = "#FF5C7A";
-                else color = "#2B2560";
-            }
-            Button b = pill(o, color);
-            b.setOnClickListener(v -> {
-                if (answered) return;
-                answered = true;
-                picked = o;
-                quizTotal++;
-                if (o.equals(right)) {
-                    quizScore++;
-                    bump();
-                }
-                showQuiz();
-            });
-            ll.addView(b, lp(M, W, 0, 0, 0, dp(10)));
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(20), dp(18), dp(20), dp(16));
+        hero.setBackground(grad("#0B7A5E", "#064E3B", 26));
+        hero.setElevation(dp(8));
+        hero.addView(text("RECALL ACCURACY \u2022 LAST 7 DAYS", 11, "#B9F5DD", true));
+        hero.addView(text(acc + "%", 40, "#FFFFFF", true));
+        hero.addView(text(sumA + " cards reviewed, " + sumR + " correct", 13, "#D9FFFFFF", false));
+        LinearLayout chart = new LinearLayout(this);
+        chart.setGravity(Gravity.BOTTOM);
+        for (int i = 0; i < 7; i++) {
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+            col.addView(text(val[i] == 0 ? "" : String.valueOf(val[i]), 11, "#FFFFFF", true));
+            View bar = new View(this);
+            bar.setBackground(rounded(c(i == 6 ? "#6EE7B7" : "#4D9B87"), 6));
+            int h = Math.max(dp(4), (int) (dp(80) * val[i] / (float) max));
+            col.addView(bar, lp(dp(18), h, 0, dp(3), 0, dp(4)));
+            col.addView(text(lab[i], 11, "#B9F5DD", true));
+            chart.addView(col, new LinearLayout.LayoutParams(0, M, 1f));
         }
-        if (answered) {
-            Button next = pill("Next question \u2192", "#FF4F9A");
-            next.setOnClickListener(v -> {
-                newQuiz();
-                animateNext = true;
-                showQuiz();
-            });
-            ll.addView(next, lp(M, W, 0, dp(8), 0, 0));
-        }
-    }
+        hero.addView(chart, lp(M, dp(140), 0, dp(12), 0, 0));
+        ll.addView(hero, lp(M, W, 0, 0, 0, dp(14)));
 
-    // ---------------- TEST YOURSELF ----------------
-    void showTestSetup() {
-        LinearLayout ll = page();
-        ll.addView(text("Test yourself \uD83D\uDCDD", 24, TX, true), lp(M, W, 0, 0, 0, dp(6)));
-        ll.addView(text("Answer every question first. Your score and mistakes show at the end. No hints!",
-            14, SUB, false), lp(M, W, 0, 0, 0, dp(18)));
-        int n1 = Math.min(10, subjCards().size());
-        int n2 = Math.min(10, cards.size());
-        Button b1 = pill("This subject: " + sub + " (" + n1 + " questions)", "#7C3AED");
-        b1.setOnClickListener(v -> startTest(false));
-        ll.addView(b1, lp(M, W, 0, 0, 0, dp(10)));
-        Button b2 = pill("Mixed test: all subjects (" + n2 + " questions)", "#FF4F9A");
-        b2.setOnClickListener(v -> startTest(true));
-        ll.addView(b2, lp(M, W, 0, 0, 0, dp(10)));
-        Button back = pill("Back to quiz", "#2B2560");
-        back.setOnClickListener(v -> showQuiz());
-        ll.addView(back, lp(M, W, 0, 0, 0, 0));
-    }
+        int xp = sp.getInt("xp8", 0);
+        LinearLayout stats = new LinearLayout(this);
+        LinearLayout s1 = statCard("CURRENT STREAK", sp.getInt("streak8", 0) + " days", "Keep it going \uD83D\uDD25");
+        LinearLayout s2 = statCard("LEVEL " + (xp / 100 + 1), xp + " XP", (100 - xp % 100) + " XP to next level");
+        LinearLayout.LayoutParams p1 = lp(0, W, 0, 0, dp(6), 0);
+        p1.weight = 1f;
+        LinearLayout.LayoutParams p2 = lp(0, W, dp(6), 0, 0, 0);
+        p2.weight = 1f;
+        stats.addView(s1, p1);
+        stats.addView(s2, p2);
+        ll.addView(stats, lp(M, W, 0, 0, 0, dp(14)));
 
-    void startTest(boolean all) {
-        List<String[]> pool = new ArrayList<>(all ? cards : subjCards());
-        if (pool.isEmpty() || cards.size() < 4) {
-            Toast.makeText(this, "Add more cards first (at least 4 in total)", Toast.LENGTH_LONG).show();
-            return;
+        int todayN = countOn("a_", d);
+        LinearLayout goal = new LinearLayout(this);
+        goal.setOrientation(LinearLayout.VERTICAL);
+        goal.setPadding(dp(18), dp(16), dp(18), dp(16));
+        goal.setBackground(rounded(c(GLASS), 22));
+        goal.setElevation(dark ? 0 : dp(3));
+        goal.addView(text("\uD83C\uDFAF Daily goal: " + Math.min(todayN, DAILY_GOAL) + " / " + DAILY_GOAL + " cards", 16, TX, true));
+        goal.addView(progBar(Math.min(100, todayN * 100 / DAILY_GOAL), "#10B981", dark ? "#1A2A20" : "#D5EDE0"),
+            lp(M, dp(8), 0, dp(10), 0, 0));
+        if (todayN >= DAILY_GOAL) {
+            goal.addView(text("Goal complete. Great job! \uD83C\uDF89", 13, ACC, true), lp(M, W, 0, dp(8), 0, 0));
         }
-        Collections.shuffle(pool);
-        testQs = new ArrayList<>(pool.subList(0, Math.min(10, pool.size())));
-        tIdx = 0;
-        tScore = 0;
-        tWrong = new ArrayList<>();
-        tWrongPick = new ArrayList<>();
-        testDone = false;
-        tOpts = makeOpts(testQs.get(0));
-        animateNext = true;
-        showTest();
-    }
+        ll.addView(goal, lp(M, W, 0, 0, 0, dp(14)));
 
-    void showTest() {
-        if (tIdx >= testQs.size()) {
-            showTestResult();
-            return;
-        }
-        LinearLayout ll = page();
-        final String[] q = testQs.get(tIdx);
-        ll.addView(text("Question " + (tIdx + 1) + " of " + testQs.size(), 14, SUB, true),
-            lp(M, W, 0, 0, 0, dp(8)));
-        LinearLayout bar = new LinearLayout(this);
-        bar.setBackground(rounded(c(CHIP), 6));
-        View fill = new View(this);
-        fill.setBackground(grad("#FF4F9A", "#7C3AED", 6));
-        bar.addView(fill, new LinearLayout.LayoutParams(0, dp(8), tIdx + 1));
-        bar.addView(new View(this), new LinearLayout.LayoutParams(0, dp(8), testQs.size() - tIdx - 1));
-        ll.addView(bar, lp(M, dp(8), 0, 0, 0, dp(16)));
-
-        TextView qv = text(q[1], 24, "#FFFFFF", true);
-        qv.setGravity(Gravity.CENTER);
-        qv.setPadding(dp(24), dp(34), dp(24), dp(34));
-        qv.setBackground(grad("#FF4F9A", "#7C3AED", 28));
-        ll.addView(qv, lp(M, W, 0, 0, 0, dp(18)));
-        for (final String o : tOpts) {
-            Button b = pill(o, "#3A3380");
-            b.setOnClickListener(v -> {
-                if (o.equals(q[2])) {
-                    tScore++;
-                } else {
-                    tWrong.add(q);
-                    tWrongPick.add(o);
-                }
-                tIdx++;
-                if (tIdx < testQs.size()) tOpts = makeOpts(testQs.get(tIdx));
-                animateNext = true;
-                showTest();
-            });
-            ll.addView(b, lp(M, W, 0, 0, 0, dp(10)));
-        }
-    }
-
-    void showTestResult() {
-        LinearLayout ll = page();
-        int total = Math.max(1, testQs.size());
-        int pct = tScore * 100 / total;
-        if (!testDone) {
-            testDone = true;
-            bump();
-        }
-        String msg = pct >= 80 ? "Legend! \uD83D\uDD25" : (pct >= 50 ? "Solid. Keep going \uD83D\uDCAA" : "Time to revise \uD83D\uDCDA");
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(24), dp(30), dp(24), dp(30));
-        card.setBackground(grad("#FF4F9A", "#7C3AED", 30));
-        card.setElevation(dp(10));
-        card.addView(text(tScore + " / " + total, 44, "#FFFFFF", true));
-        card.addView(text(pct + "%", 22, "#FFFFFF", true));
-        card.addView(text(msg, 18, "#FFFFFF", true), lp(W, W, 0, dp(8), 0, 0));
-        ll.addView(card, lp(M, W, 0, 0, 0, dp(18)));
-
-        if (!tWrong.isEmpty()) {
-            ll.addView(text("Review your mistakes", 18, TX, true), lp(M, W, 0, 0, 0, dp(10)));
-        }
-        for (int i = 0; i < tWrong.size(); i++) {
+        ll.addView(text("Subject health", 18, TX, true), lp(M, W, 0, 0, 0, dp(10)));
+        for (String[] s : subs) {
+            int sa = sp.getInt("sa_" + s[0], 0);
+            int sr = sp.getInt("sr_" + s[0], 0);
+            int p = sa == 0 ? 0 : sr * 100 / sa;
+            String st, col;
+            if (sa == 0) { st = "No data yet"; col = MUTE; }
+            else if (p >= 80) { st = "Strong"; col = "#10B981"; }
+            else if (p >= 50) { st = "Improving"; col = "#F59E0B"; }
+            else { st = "Fading"; col = "#E5484D"; }
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setPadding(dp(18), dp(14), dp(18), dp(14));
             item.setBackground(rounded(c(GLASS), 20));
             item.setElevation(dark ? 0 : dp(3));
-            item.addView(text(tWrong.get(i)[1], 16, TX, true));
-            item.addView(text("Your answer: " + tWrongPick.get(i), 14, "#FF5C7A", false), lp(M, W, 0, dp(6), 0, 0));
-            item.addView(text("Correct: " + tWrong.get(i)[2], 14, "#14B8A6", true), lp(M, W, 0, dp(2), 0, 0));
+            LinearLayout top = new LinearLayout(this);
+            TextView nm = text(s[0], 16, TX, true);
+            top.addView(nm, new LinearLayout.LayoutParams(0, W, 1f));
+            top.addView(text(sa == 0 ? st : p + "%  " + st, 13, col, true));
+            item.addView(top);
+            item.addView(progBar(p, col, dark ? "#1A2A20" : "#D5EDE0"), lp(M, dp(8), 0, dp(8), 0, 0));
             ll.addView(item, lp(M, W, 0, 0, 0, dp(10)));
         }
-        Button again = pill("Try again", "#FF4F9A");
-        again.setOnClickListener(v -> showTestSetup());
-        ll.addView(again, lp(M, dp(58), 0, dp(8), 0, dp(10)));
-        Button back = pill("Back to quiz", "#2B2560");
-        back.setOnClickListener(v -> {
-            animateNext = true;
-            showQuiz();
-        });
-        ll.addView(back, lp(M, dp(58), 0, 0, 0, 0));
+    }
+
+    LinearLayout statCard(String top, String big, String small) {
+        LinearLayout c1 = new LinearLayout(this);
+        c1.setOrientation(LinearLayout.VERTICAL);
+        c1.setPadding(dp(16), dp(14), dp(16), dp(14));
+        c1.setBackground(rounded(c(GLASS), 22));
+        c1.setElevation(dark ? 0 : dp(3));
+        c1.addView(text(top, 11, SUB, true));
+        c1.addView(text(big, 22, TX, true), lp(M, W, 0, dp(4), 0, dp(2)));
+        c1.addView(text(small, 12, SUB, false));
+        return c1;
     }
 
     // ---------------- NOTES ----------------
@@ -1142,9 +1346,9 @@ public class MainActivity extends Activity {
                 lp(M, W, 0, 0, 0, dp(10)));
         }
         LinearLayout row = new LinearLayout(this);
-        Button add = pill("+ New note", "#7C3AED");
+        Button add = pill("+ New note", "#0B6B4F");
         add.setOnClickListener(v -> noteDialog(null));
-        Button ph = pill("\uD83D\uDCF7 Photo note", "#FF4F9A");
+        Button ph = pill("\uD83D\uDCF7 Photo note", "#10B981");
         ph.setOnClickListener(v -> pickPhoto());
         LinearLayout.LayoutParams p1 = lp(0, dp(58), 0, 0, dp(6), 0);
         p1.weight = 1f;
@@ -1250,7 +1454,8 @@ public class MainActivity extends Activity {
                 write("n4", notes);
                 showNotes();
             }).show();
-    }    // ---------------- FOCUS ----------------
+    }
+    // ---------------- FOCUS ----------------
     String fmt(long ms) {
         long s = ms / 1000;
         return String.format(Locale.US, "%02d:%02d", s / 60, s % 60);
@@ -1283,6 +1488,7 @@ public class MainActivity extends Activity {
                 running = false;
                 leftMs = totalMs;
                 sp.edit().putInt("sessions", sp.getInt("sessions", 0) + 1).apply();
+                addXp(20);
                 bump();
                 if (tab == 3 && fg) showFocus();
             }
@@ -1304,7 +1510,7 @@ public class MainActivity extends Activity {
         LinearLayout ring = new LinearLayout(this);
         ring.setGravity(Gravity.CENTER);
         GradientDrawable og = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{c("#FF4F9A"), c("#7C3AED")});
+            new int[]{c("#10B981"), c("#065F46")});
         og.setShape(GradientDrawable.OVAL);
         ring.setBackground(og);
         ring.setElevation(dp(12));
@@ -1319,7 +1525,7 @@ public class MainActivity extends Activity {
             final int m = mins[k];
             boolean on = totalMs == m * 60000L;
             if (on) custom = false;
-            Button pb = pill(m + " min", on ? "#FF4F9A" : "#3A3380");
+            Button pb = pill(m + " min", on ? "#10B981" : "#4B8B72");
             pb.setOnClickListener(v -> {
                 pauseTimer();
                 totalMs = m * 60000L;
@@ -1332,7 +1538,7 @@ public class MainActivity extends Activity {
         }
         ll.addView(presets, lp(M, W, 0, 0, 0, dp(10)));
 
-        Button cus = pill("Custom time: " + (totalMs / 60000) + " min", custom ? "#FF4F9A" : "#3A3380");
+        Button cus = pill("Custom time: " + (totalMs / 60000) + " min", custom ? "#10B981" : "#4B8B72");
         cus.setOnClickListener(v -> {
             final EditText e = field("Minutes (1 to 300)");
             e.setInputType(InputType.TYPE_CLASS_NUMBER);
@@ -1355,14 +1561,14 @@ public class MainActivity extends Activity {
         });
         ll.addView(cus, lp(M, W, 0, 0, 0, dp(16)));
 
-        Button start = pill(running ? "Pause" : "Start focus \uD83D\uDE80", running ? "#FF5C7A" : "#14B8A6");
+        Button start = pill(running ? "Pause" : "Start focus \uD83D\uDE80", running ? "#E5484D" : "#0B6B4F");
         start.setOnClickListener(v -> {
             if (running) pauseTimer(); else startTimer();
             showFocus();
         });
         ll.addView(start, lp(M, dp(58), 0, 0, 0, dp(10)));
 
-        Button reset = pill("Reset", "#2B2560");
+        Button reset = pill("Reset", "#4B8B72");
         reset.setOnClickListener(v -> {
             pauseTimer();
             leftMs = totalMs;
@@ -1370,7 +1576,7 @@ public class MainActivity extends Activity {
         });
         ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));
 
-        ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0), 14, SUB, true));
+        ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0) + "   (+20 XP each)", 14, SUB, true));
         TextView info = text("You get a buzz and a sound when time is up. If you leave the app and keep using your phone, you get a nudge every 5 minutes.",
             12, MUTE, false);
         info.setGravity(Gravity.CENTER);
@@ -1397,7 +1603,10 @@ public class MainActivity extends Activity {
             tv.setElevation(dark ? 0 : dp(3));
             tv.setOnClickListener(v -> {
                 tasks.get(pos)[1] = tasks.get(pos)[1].equals("1") ? "0" : "1";
-                if (tasks.get(pos)[1].equals("1")) bump();
+                if (tasks.get(pos)[1].equals("1")) {
+                    addXp(3);
+                    bump();
+                }
                 write("t4", tasks);
                 showTasks();
             });
@@ -1409,7 +1618,7 @@ public class MainActivity extends Activity {
             });
             ll.addView(tv, lp(M, W, 0, 0, 0, dp(10)));
         }
-        Button add = pill("+ Add task", "#7C3AED");
+        Button add = pill("+ Add task", "#0B6B4F");
         add.setOnClickListener(v -> {
             final EditText e = field("e.g. Finish chapter 4");
             new AlertDialog.Builder(this).setTitle("New task").setView(dialogBox(e))
@@ -1441,14 +1650,14 @@ public class MainActivity extends Activity {
         ensureSub();
         for (int i = 0; i < 5; i++) {
             boolean on = i == t;
-            int col = c(on ? "#FF4F9A" : OFF);
+            int col = c(on ? ACC : OFF);
             tabs[i].setTextColor(col);
             icons[i].setTint(col);
             tabs[i].setCompoundDrawables(null, icons[i], null, null);
-            tabs[i].setBackground(on ? rounded(c(dark ? "#33FF4F9A" : "#1AFF4F9A"), 18) : null);
+            tabs[i].setBackground(on ? rounded(c(dark ? "#222EE59D" : "#1A10B981"), 18) : null);
         }
         if (t == 0) { animMode = 0; showCards(); }
-        else if (t == 1) showQuiz();
+        else if (t == 1) showProgress();
         else if (t == 2) showNotes();
         else if (t == 3) showFocus();
         else showTasks();
@@ -1461,7 +1670,7 @@ public class MainActivity extends Activity {
         sp = getSharedPreferences("recallo", MODE_PRIVATE);
         cls = sp.getString("cls", null);
         name = sp.getString("name", null);
-        cards = read("c4");
+        cards = read("c8");
         notes = read("n4");
         tasks = read("t4");
         subs = read("s4");
@@ -1469,6 +1678,7 @@ public class MainActivity extends Activity {
             for (String s : defaultSubs(cls)) subs.add(new String[]{s});
             write("s4", subs);
         }
+        if (cls != null) seedFor(cls);
         if (!subs.isEmpty()) sub = subs.get(0)[0];
 
         getWindow().setStatusBarColor(c(BG1));
@@ -1498,15 +1708,14 @@ public class MainActivity extends Activity {
         tvClass.setPadding(0, dp(4), 0, dp(4));
         tvClass.setOnClickListener(v -> showClassPicker());
         titles.addView(tvClass);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, W, 1f);
-        header.addView(titles, tp);
+        header.addView(titles, new LinearLayout.LayoutParams(0, W, 1f));
         TextView gear = text("\u2699", 26, TX, false);
-        gear.setPadding(dp(12), dp(6), dp(12), dp(6));
+        gear.setPadding(dp(10), dp(6), dp(10), dp(6));
         gear.setOnClickListener(v -> showSettings());
         header.addView(gear);
-        tvStreak = text("", 16, TX, true);
-        tvStreak.setPadding(dp(14), dp(8), dp(14), dp(8));
-        tvStreak.setBackground(rounded(c(dark ? "#26FFFFFF" : "#14000000"), 18));
+        tvStreak = text("", 14, TX, true);
+        tvStreak.setPadding(dp(12), dp(8), dp(12), dp(8));
+        tvStreak.setBackground(rounded(c(dark ? "#1A2A20" : "#E3F5EB"), 18));
         header.addView(tvStreak);
         root.addView(header, lp(M, W, 0, 0, 0, 0));
 
@@ -1517,8 +1726,8 @@ public class MainActivity extends Activity {
         nav.setPadding(dp(6), dp(6), dp(6), dp(6));
         nav.setBackground(rounded(c(NAVBG), 26));
         nav.setElevation(dp(10));
-        String[] labels = {"Cards", "Quiz", "Notes", "Focus", "Tasks"};
-        int[] res = {R.drawable.ic_cards, R.drawable.ic_quiz, R.drawable.ic_notes,
+        String[] labels = {"Cards", "Progress", "Notes", "Focus", "Tasks"};
+        int[] res = {R.drawable.ic_cards, R.drawable.ic_progress, R.drawable.ic_notes,
             R.drawable.ic_focus, R.drawable.ic_tasks};
         for (int i = 0; i < 5; i++) {
             final int pos = i;
@@ -1582,3 +1791,19 @@ public class MainActivity extends Activity {
     }
 }
 """)
+
+    void setClass(String cl) {
+        cls = cl;
+        sp.edit().putString("cls", cl).apply();
+        subs = new ArrayList<>();
+        for (String s : defaultSubs(cl)) subs.add(new String[]{s});
+        write("s4", subs);
+        sub = subs.get(0)[0];
+        seedFor(cl);
+        tvClass.setText(cl + " \u25BE");
+        review = null;
+        deckDone = false;
+        idx = 0;
+        showAns = false;
+        selectTab(0);
+    }
