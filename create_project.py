@@ -26,8 +26,8 @@ android {
         applicationId 'com.recallo.app'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName '3.0'
+        versionCode 4
+        versionName '4.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -41,7 +41,7 @@ w("app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf-8"?>
     <application
         android:label="Recallo"
         android:icon="@drawable/ic_logo"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -53,6 +53,32 @@ w("app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf-8"?>
 </manifest>
 """)
 
+w("app/src/main/res/values/styles.xml", """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:alertDialogTheme">@style/GenZDialog</item>
+    </style>
+    <style name="GenZDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorAccent">#FF4F9A</item>
+        <item name="android:colorControlNormal">#8E8BB5</item>
+        <item name="android:colorControlActivated">#FF4F9A</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B8B5D9</item>
+        <item name="android:textColorHint">#8E8BB5</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+</resources>
+""")
+
+w("app/src/main/res/drawable/dialog_bg.xml", """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#1B1745" />
+    <corners android:radius="28dp" />
+    <stroke android:width="1.5dp" android:color="#66FF4F9A" />
+</shape>
+""")
+
 w("app/src/main/res/drawable/ic_logo.xml", """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
@@ -62,7 +88,7 @@ w("app/src/main/res/drawable/ic_logo.xml", """<?xml version="1.0" encoding="utf-
         <path android:fillColor="#14102E" android:pathData="M0,0 h108 v108 h-108 z" />
         <path android:fillColor="#FF3CAC" android:pathData="M-22,24 a46,46 0 1 0 92,0 a46,46 0 1 0 -92,0" />
         <path android:fillColor="#2BD2FF" android:pathData="M44,92 a44,44 0 1 0 88,0 a44,44 0 1 0 -88,0" />
-        <path android:fillColor="#FFFFFF" android:pathData="M54,18 C56,40 62,46 86,54 C62,62 56,68 54,92 C52,68 46,62 22,54 C46,46 52,40 54,18 Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M36,28 h20 a16,16 0 0 1 4,31.5 l14,18.5 h-12 l-13,-17.5 h-3 v17.5 h-10 z M46,37 v13 h9 a6.5,6.5 0 0 0 0,-13 z" />
         <path android:fillColor="#FFFFFF" android:pathData="M86,14 C87,20 89,22 95,23 C89,24 87,26 86,32 C85,26 83,24 77,23 C83,22 85,20 86,14 Z" />
     </group>
 </vector>
@@ -85,6 +111,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -100,16 +127,20 @@ public class MainActivity extends Activity {
 
     static final int M = LinearLayout.LayoutParams.MATCH_PARENT;
     static final int W = LinearLayout.LayoutParams.WRAP_CONTENT;
+    static final String[] CLASSES = {"Class 6-8", "Class 9-10", "Class 11-12 Science",
+        "Class 11-12 Commerce", "College"};
 
     SharedPreferences sp;
-    List<String[]> cards, notes, tasks;
+    List<String[]> cards, notes, tasks, subs;
+    String cls, sub = "";
     ScrollView content;
     TextView[] tabs = new TextView[5];
-    TextView tvStreak, tvTimer;
+    TextView tvStreak, tvTimer, tvClass;
     int tab = 0, idx = 0, animMode = 0;
     boolean showAns = false;
     Random rnd = new Random();
-    int qIdx = -1, quizScore = 0, quizTotal = 0;
+    int quizScore = 0, quizTotal = 0;
+    String[] qCard = null;
     String picked = null;
     boolean answered = false;
     List<String> opts = new ArrayList<>();
@@ -226,39 +257,194 @@ public class MainActivity extends Activity {
         return ll;
     }
 
-    // ---------------- CARDS ----------------
+    // ---------------- CLASS + SUBJECTS ----------------
+    String[] defaultSubs(String cl) {
+        if (cl.equals("Class 6-8"))
+            return new String[]{"Maths", "Science", "English", "Social Science", "Hindi"};
+        if (cl.equals("Class 9-10"))
+            return new String[]{"Maths", "Science", "Social Science", "English", "Hindi"};
+        if (cl.equals("Class 11-12 Science"))
+            return new String[]{"Physics", "Chemistry", "Maths", "Biology", "English"};
+        if (cl.equals("Class 11-12 Commerce"))
+            return new String[]{"Accountancy", "Business Studies", "Economics", "Maths", "English"};
+        return new String[]{"Maths", "Programming", "Economics", "English", "General"};
+    }
+
+    void addCard(String s, String q, String a) {
+        cards.add(new String[]{s, q, a, "0"});
+    }
+
+    void seedFor(String cl) {
+        if (sp.getBoolean("seed_" + cl, false)) return;
+        if (cl.equals("Class 6-8")) {
+            addCard("Maths", "What is the value of pi (approx)?", "3.14");
+            addCard("Science", "Which gas do plants absorb?", "Carbon dioxide");
+            addCard("English", "Synonym of 'big'?", "Large");
+            addCard("Social Science", "First Prime Minister of India?", "Jawaharlal Nehru");
+            addCard("Hindi", "Hindi word for 'sun'?", "Suraj");
+        } else if (cl.equals("Class 9-10")) {
+            addCard("Maths", "Area of a circle?", "pi x r squared");
+            addCard("Science", "SI unit of force?", "Newton");
+            addCard("Social Science", "Year India became independent?", "1947");
+            addCard("English", "Past tense of 'go'?", "Went");
+            addCard("Hindi", "Hindi word for 'water'?", "Jal / Paani");
+        } else if (cl.equals("Class 11-12 Science")) {
+            addCard("Physics", "SI unit of power?", "Watt");
+            addCard("Chemistry", "Atomic number of Carbon?", "6");
+            addCard("Maths", "Derivative of sin x?", "cos x");
+            addCard("Biology", "Powerhouse of the cell?", "Mitochondria");
+            addCard("English", "Who wrote Hamlet?", "William Shakespeare");
+        } else if (cl.equals("Class 11-12 Commerce")) {
+            addCard("Accountancy", "Accounting equation?", "Assets = Liabilities + Equity");
+            addCard("Business Studies", "SWOT stands for?", "Strengths, Weaknesses, Opportunities, Threats");
+            addCard("Economics", "What is GDP?", "Total value of goods and services produced in a country");
+            addCard("Maths", "15% of 200?", "30");
+            addCard("English", "Who wrote Hamlet?", "William Shakespeare");
+        } else {
+            addCard("Maths", "Integral of 1/x?", "ln|x| + C");
+            addCard("Programming", "CPU stands for?", "Central Processing Unit");
+            addCard("Economics", "Law of demand?", "Price goes up, quantity demanded goes down");
+            addCard("English", "What is a thesis statement?", "The main argument of an essay");
+            addCard("General", "GPA stands for?", "Grade Point Average");
+        }
+        notes.add(new String[]{defaultSubs(cl)[0], "Welcome to Recallo",
+            "Write notes here. They save on your phone. Tap a note to edit it."});
+        if (tasks.isEmpty()) {
+            tasks.add(new String[]{"Review 10 flashcards", "0"});
+            tasks.add(new String[]{"Do one focus session", "0"});
+            write("t4", tasks);
+        }
+        write("c4", cards);
+        write("n4", notes);
+        sp.edit().putBoolean("seed_" + cl, true).apply();
+    }
+
+    List<String[]> subjCards() {
+        List<String[]> l = new ArrayList<>();
+        for (String[] s : cards) if (s[0].equals(sub)) l.add(s);
+        return l;
+    }
+
+    void ensureSub() {
+        if (subs.isEmpty()) return;
+        boolean ok = false;
+        for (String[] s : subs) if (s[0].equals(sub)) ok = true;
+        if (!ok) sub = subs.get(0)[0];
+    }
+
+    View subjectBar(final Runnable onPick) {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        for (final String[] s : subs) {
+            boolean on = s[0].equals(sub);
+            TextView chip = text(s[0], 14, on ? "#FFFFFF" : "#B8B5D9", true);
+            chip.setPadding(dp(16), dp(9), dp(16), dp(9));
+            chip.setBackground(on ? grad("#FF4F9A", "#7C3AED", 20) : rounded(c("#1FFFFFFF"), 20));
+            chip.setOnClickListener(v -> {
+                sub = s[0];
+                idx = 0;
+                showAns = false;
+                qCard = null;
+                onPick.run();
+            });
+            chip.setOnLongClickListener(v -> {
+                if (subs.size() <= 1) return true;
+                new AlertDialog.Builder(this).setTitle("Remove " + s[0] + "?")
+                    .setMessage("Its cards and notes stay saved.")
+                    .setPositiveButton("Remove", (d, x) -> {
+                        subs.remove(s);
+                        write("s4", subs);
+                        ensureSub();
+                        qCard = null;
+                        onPick.run();
+                    }).setNegativeButton("Cancel", null).show();
+                return true;
+            });
+            row.addView(chip, lp(W, W, 0, 0, dp(8), 0));
+        }
+        TextView plus = text("+ Subject", 14, "#FF8FC0", true);
+        plus.setPadding(dp(16), dp(9), dp(16), dp(9));
+        plus.setBackground(rounded(c("#33FF4F9A"), 20));
+        plus.setOnClickListener(v -> {
+            final EditText e = field("Subject name");
+            new AlertDialog.Builder(this).setTitle("New subject").setView(dialogBox(e))
+                .setPositiveButton("Add", (d, x) -> {
+                    String n = e.getText().toString().trim();
+                    if (n.isEmpty()) return;
+                    subs.add(new String[]{n});
+                    sub = n;
+                    idx = 0;
+                    qCard = null;
+                    write("s4", subs);
+                    onPick.run();
+                }).setNegativeButton("Cancel", null).show();
+        });
+        row.addView(plus);
+        hs.addView(row);
+        return hs;
+    }
+
+    void showClassPicker() {
+        LinearLayout ll = page();
+        ll.addView(text("Hey! \uD83D\uDC4B", 28, "#FFFFFF", true));
+        ll.addView(text("Which class are you in? We'll set up your subjects.", 15, "#B8B5D9", false),
+            lp(M, W, 0, dp(4), 0, dp(20)));
+        for (final String cl : CLASSES) {
+            Button b = pill(cl, "#3A3380");
+            b.setOnClickListener(v -> setClass(cl));
+            ll.addView(b, lp(M, W, 0, 0, 0, dp(10)));
+        }
+    }
+
+    void setClass(String cl) {
+        cls = cl;
+        sp.edit().putString("cls", cl).apply();
+        subs = new ArrayList<>();
+        for (String s : defaultSubs(cl)) subs.add(new String[]{s});
+        write("s4", subs);
+        sub = subs.get(0)[0];
+        seedFor(cl);
+        tvClass.setText(cl + " \u25BE");
+        qCard = null;
+        idx = 0;
+        showAns = false;
+        selectTab(0);
+    }    // ---------------- CARDS ----------------
     void showCards() {
         LinearLayout ll = page();
+        ll.addView(subjectBar(() -> showCards()), lp(M, W, 0, 0, 0, dp(12)));
+        final List<String[]> list = subjCards();
         int known = 0;
-        for (String[] s : cards) if (s[2].equals("1")) known++;
-        ll.addView(text("\u2705  " + known + "/" + cards.size() + " mastered   \u2022   tap the card to flip",
+        for (String[] s : list) if (s[3].equals("1")) known++;
+        ll.addView(text("\u2705  " + known + "/" + list.size() + " mastered   \u2022   tap the card to flip",
             13, "#B8B5D9", false), lp(M, W, 0, 0, 0, dp(12)));
 
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
         box.setPadding(dp(26), dp(30), dp(26), dp(30));
-        box.setMinimumHeight(dp(300));
+        box.setMinimumHeight(dp(280));
         box.setElevation(dp(12));
         box.setCameraDistance(12000f * getResources().getDisplayMetrics().density);
         box.setBackground(grad("#FF4F9A", "#7C3AED", 30));
         TextView label = text("", 12, "#D9FFFFFF", true);
-        label.setLetterSpacing(0.25f);
+        label.setLetterSpacing(0.2f);
         TextView body = text("", 26, "#FFFFFF", true);
         body.setGravity(Gravity.CENTER);
-        if (cards.isEmpty()) {
-            label.setText("EMPTY");
-            body.setText("No cards yet. Tap + Add card!");
+        if (list.isEmpty()) {
+            label.setText(sub.toUpperCase());
+            body.setText("No cards in " + sub + " yet. Tap + Add card!");
         } else {
-            if (idx >= cards.size()) idx = 0;
-            String[] cd = cards.get(idx);
-            label.setText(showAns ? "ANSWER" : "QUESTION");
-            body.setText(showAns ? cd[1] : cd[0]);
+            if (idx >= list.size()) idx = 0;
+            String[] cd = list.get(idx);
+            label.setText((showAns ? "ANSWER" : "QUESTION") + "  \u2022  " + sub.toUpperCase());
+            body.setText(showAns ? cd[2] : cd[1]);
         }
         box.addView(label);
         box.addView(body, lp(M, W, 0, dp(24), 0, dp(8)));
         box.setOnClickListener(v -> {
-            if (cards.isEmpty()) return;
+            if (list.isEmpty()) return;
             box.animate().rotationY(90f).setDuration(140).withEndAction(() -> {
                 showAns = !showAns;
                 animMode = 1;
@@ -294,14 +480,15 @@ public class MainActivity extends Activity {
         del.setGravity(Gravity.CENTER);
         del.setPadding(0, dp(16), 0, dp(8));
         del.setOnClickListener(v -> {
-            if (cards.isEmpty()) return;
+            final List<String[]> l = subjCards();
+            if (l.isEmpty() || idx >= l.size()) return;
             new AlertDialog.Builder(this).setTitle("Delete this card?")
                 .setPositiveButton("Delete", (d, x) -> {
-                    cards.remove(idx);
-                    if (idx >= cards.size()) idx = 0;
+                    cards.remove(l.get(idx));
+                    idx = 0;
                     showAns = false;
-                    qIdx = -1;
-                    write("c3", cards);
+                    qCard = null;
+                    write("c4", cards);
                     showCards();
                 }).setNegativeButton("Cancel", null).show();
         });
@@ -309,14 +496,16 @@ public class MainActivity extends Activity {
     }
 
     void answerCard(boolean got) {
-        if (cards.isEmpty()) return;
-        cards.get(idx)[2] = got ? "1" : "0";
+        List<String[]> l = subjCards();
+        if (l.isEmpty()) return;
+        if (idx >= l.size()) idx = 0;
+        l.get(idx)[3] = got ? "1" : "0";
         if (got) bump();
-        write("c3", cards);
-        int n = cards.size();
+        write("c4", cards);
+        int n = l.size();
         for (int i = 0; i < n; i++) {
             idx = (idx + 1) % n;
-            if (cards.get(idx)[2].equals("0")) break;
+            if (l.get(idx)[3].equals("0")) break;
         }
         showAns = false;
         animMode = 2;
@@ -326,7 +515,7 @@ public class MainActivity extends Activity {
     void cardDialog() {
         final EditText q = field("Question");
         final EditText a = field("Answer");
-        new AlertDialog.Builder(this).setTitle("New card").setView(dialogBox(q, a))
+        new AlertDialog.Builder(this).setTitle("New card in " + sub).setView(dialogBox(q, a))
             .setPositiveButton("Add", (d, x) -> {
                 String qs = q.getText().toString().trim();
                 String as = a.getText().toString().trim();
@@ -334,23 +523,24 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "Fill both fields", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                cards.add(new String[]{qs, as, "0"});
-                idx = cards.size() - 1;
+                cards.add(new String[]{sub, qs, as, "0"});
+                idx = subjCards().size() - 1;
                 showAns = false;
-                qIdx = -1;
-                write("c3", cards);
+                qCard = null;
+                write("c4", cards);
                 showCards();
             }).setNegativeButton("Cancel", null).show();
     }
 
     // ---------------- QUIZ ----------------
     void newQuiz() {
-        qIdx = rnd.nextInt(cards.size());
-        String right = cards.get(qIdx)[1];
+        List<String[]> l = subjCards();
+        qCard = l.get(rnd.nextInt(l.size()));
+        String right = qCard[2];
         List<String> pool = new ArrayList<>();
-        for (int i = 0; i < cards.size(); i++) {
-            String a = cards.get(i)[1];
-            if (i != qIdx && !a.equals(right) && !pool.contains(a)) pool.add(a);
+        for (String[] cd : cards) {
+            String a = cd[2];
+            if (!a.equals(right) && !pool.contains(a)) pool.add(a);
         }
         Collections.shuffle(pool);
         opts = new ArrayList<>();
@@ -363,16 +553,21 @@ public class MainActivity extends Activity {
 
     void showQuiz() {
         LinearLayout ll = page();
-        if (cards.size() < 3) {
-            ll.addView(text("Add at least 3 flashcards to unlock Quiz mode.", 18, "#FFFFFF", true));
+        ll.addView(subjectBar(() -> {
+            qCard = null;
+            showQuiz();
+        }), lp(M, W, 0, 0, 0, dp(12)));
+        if (subjCards().isEmpty() || cards.size() < 3) {
+            ll.addView(text("Add cards for " + sub + " first. You need at least 3 cards in total for quiz mode.",
+                16, "#FFFFFF", true));
             return;
         }
-        if (qIdx < 0 || qIdx >= cards.size() || opts.isEmpty()) newQuiz();
-        final String right = cards.get(qIdx)[1];
+        if (qCard == null || !cards.contains(qCard) || !qCard[0].equals(sub) || opts.isEmpty()) newQuiz();
+        final String right = qCard[2];
 
         ll.addView(text("\uD83C\uDFAF  Score " + quizScore + "/" + quizTotal, 14, "#B8B5D9", true),
             lp(M, W, 0, 0, 0, dp(12)));
-        TextView qv = text(cards.get(qIdx)[0], 24, "#FFFFFF", true);
+        TextView qv = text(qCard[1], 24, "#FFFFFF", true);
         qv.setGravity(Gravity.CENTER);
         qv.setPadding(dp(24), dp(36), dp(24), dp(36));
         qv.setBackground(grad("#7C3AED", "#2BD2FF", 28));
@@ -412,66 +607,72 @@ public class MainActivity extends Activity {
     // ---------------- NOTES ----------------
     void showNotes() {
         LinearLayout ll = page();
-        ll.addView(text("My notes", 22, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(12)));
-        if (notes.isEmpty()) {
-            ll.addView(text("No notes yet. Write your first one!", 15, "#B8B5D9", false));
-        }
-        for (int i = 0; i < notes.size(); i++) {
-            final int pos = i;
+        ll.addView(subjectBar(() -> showNotes()), lp(M, W, 0, 0, 0, dp(14)));
+        ll.addView(text("Notes \u2022 " + sub, 22, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(12)));
+        int shown = 0;
+        for (final String[] n : notes) {
+            if (!n[0].equals(sub)) continue;
+            shown++;
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setPadding(dp(18), dp(16), dp(18), dp(16));
             item.setBackground(rounded(c("#1FFFFFFF"), 22));
-            TextView t = text(notes.get(i)[0], 18, "#FFFFFF", true);
-            TextView p = text(notes.get(i)[1], 14, "#B8B5D9", false);
+            TextView t = text(n[1], 18, "#FFFFFF", true);
+            TextView p = text(n[2], 14, "#B8B5D9", false);
             p.setMaxLines(2);
             p.setEllipsize(TextUtils.TruncateAt.END);
             item.addView(t);
             item.addView(p, lp(M, W, 0, dp(4), 0, 0));
-            item.setOnClickListener(v -> noteDialog(pos));
+            item.setOnClickListener(v -> noteDialog(n));
             ll.addView(item, lp(M, W, 0, 0, 0, dp(10)));
         }
+        if (shown == 0) {
+            ll.addView(text("No notes in " + sub + " yet. Write your first one!", 15, "#B8B5D9", false),
+                lp(M, W, 0, 0, 0, dp(10)));
+        }
         Button add = pill("+ New note", "#7C3AED");
-        add.setOnClickListener(v -> noteDialog(-1));
+        add.setOnClickListener(v -> noteDialog(null));
         ll.addView(add, lp(M, dp(58), 0, dp(10), 0, 0));
     }
 
-    void noteDialog(final int i) {
+    void noteDialog(final String[] n) {
         final EditText t = field("Title");
         final EditText b = field("Write your note...");
         b.setMinLines(6);
         b.setGravity(Gravity.TOP);
         b.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
             | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        if (i >= 0) {
-            t.setText(notes.get(i)[0]);
-            b.setText(notes.get(i)[1]);
+        if (n != null) {
+            t.setText(n[1]);
+            b.setText(n[2]);
         }
         AlertDialog.Builder bd = new AlertDialog.Builder(this)
-            .setTitle(i >= 0 ? "Edit note" : "New note")
+            .setTitle(n != null ? "Edit note" : "New note in " + sub)
             .setView(dialogBox(t, b))
             .setPositiveButton("Save", (d, x) -> {
                 String ts = t.getText().toString().trim();
                 String bs = b.getText().toString().trim();
                 if (ts.isEmpty() && bs.isEmpty()) return;
                 if (ts.isEmpty()) ts = "Untitled";
-                if (i >= 0) notes.set(i, new String[]{ts, bs});
-                else notes.add(0, new String[]{ts, bs});
-                write("n3", notes);
+                if (n != null) {
+                    n[1] = ts;
+                    n[2] = bs;
+                } else {
+                    notes.add(0, new String[]{sub, ts, bs});
+                }
+                write("n4", notes);
                 showNotes();
             })
             .setNegativeButton("Cancel", null);
-        if (i >= 0) {
+        if (n != null) {
             bd.setNeutralButton("Delete", (d, x) -> {
-                notes.remove(i);
-                write("n3", notes);
+                notes.remove(n);
+                write("n4", notes);
                 showNotes();
             });
         }
         bd.show();
-    }
-
-    // ---------------- FOCUS ----------------
+    }    // ---------------- FOCUS ----------------
     String fmt(long ms) {
         long s = ms / 1000;
         return String.format(Locale.US, "%02d:%02d", s / 60, s % 60);
@@ -520,9 +721,11 @@ public class MainActivity extends Activity {
 
         LinearLayout presets = new LinearLayout(this);
         final int[] mins = {15, 25, 50};
+        boolean custom = true;
         for (int k = 0; k < 3; k++) {
             final int m = mins[k];
             boolean on = totalMs == m * 60000L;
+            if (on) custom = false;
             Button pb = pill(m + " min", on ? "#FF4F9A" : "#3A3380");
             pb.setOnClickListener(v -> {
                 pauseTimer();
@@ -534,7 +737,30 @@ public class MainActivity extends Activity {
             p.weight = 1f;
             presets.addView(pb, p);
         }
-        ll.addView(presets, lp(M, W, 0, 0, 0, dp(16)));
+        ll.addView(presets, lp(M, W, 0, 0, 0, dp(10)));
+
+        Button cus = pill("Custom time: " + (totalMs / 60000) + " min", custom ? "#FF4F9A" : "#3A3380");
+        cus.setOnClickListener(v -> {
+            final EditText e = field("Minutes (1 to 300)");
+            e.setInputType(InputType.TYPE_CLASS_NUMBER);
+            new AlertDialog.Builder(this).setTitle("Custom timer").setView(dialogBox(e))
+                .setPositiveButton("Set", (d, x) -> {
+                    try {
+                        int mnt = Integer.parseInt(e.getText().toString().trim());
+                        if (mnt < 1 || mnt > 300) {
+                            Toast.makeText(this, "Pick between 1 and 300", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        pauseTimer();
+                        totalMs = mnt * 60000L;
+                        leftMs = totalMs;
+                        showFocus();
+                    } catch (Exception ex) {
+                        Toast.makeText(this, "Type a number", Toast.LENGTH_SHORT).show();
+                    }
+                }).setNegativeButton("Cancel", null).show();
+        });
+        ll.addView(cus, lp(M, W, 0, 0, 0, dp(16)));
 
         Button start = pill(running ? "Pause" : "Start focus", running ? "#FF5C7A" : "#14B8A6");
         start.setOnClickListener(v -> {
@@ -552,7 +778,9 @@ public class MainActivity extends Activity {
         ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));
 
         ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0), 14, "#B8B5D9", true));
-    }    // ---------------- TASKS ----------------
+    }
+
+    // ---------------- TASKS ----------------
     void showTasks() {
         LinearLayout ll = page();
         int left = 0;
@@ -572,12 +800,12 @@ public class MainActivity extends Activity {
             tv.setOnClickListener(v -> {
                 tasks.get(pos)[1] = tasks.get(pos)[1].equals("1") ? "0" : "1";
                 if (tasks.get(pos)[1].equals("1")) bump();
-                write("t3", tasks);
+                write("t4", tasks);
                 showTasks();
             });
             tv.setOnLongClickListener(v -> {
                 tasks.remove(pos);
-                write("t3", tasks);
+                write("t4", tasks);
                 showTasks();
                 return true;
             });
@@ -591,7 +819,7 @@ public class MainActivity extends Activity {
                     String s = e.getText().toString().trim();
                     if (s.isEmpty()) return;
                     tasks.add(new String[]{s, "0"});
-                    write("t3", tasks);
+                    write("t4", tasks);
                     showTasks();
                 }).setNegativeButton("Cancel", null).show();
         });
@@ -600,8 +828,13 @@ public class MainActivity extends Activity {
 
     // ---------------- APP ----------------
     void selectTab(int t) {
-        tab = t;
         tvTimer = null;
+        if (cls == null) {
+            showClassPicker();
+            return;
+        }
+        tab = t;
+        ensureSub();
         for (int i = 0; i < 5; i++) {
             boolean on = i == t;
             tabs[i].setTextColor(c(on ? "#FF8FC0" : "#9A97C7"));
@@ -618,26 +851,16 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         sp = getSharedPreferences("recallo", MODE_PRIVATE);
-        if (!sp.getBoolean("seeded3", false)) {
-            List<String[]> c0 = new ArrayList<>();
-            c0.add(new String[]{"Capital of Japan?", "Tokyo", "0"});
-            c0.add(new String[]{"What is 12 x 12?", "144", "0"});
-            c0.add(new String[]{"Powerhouse of the cell?", "Mitochondria", "0"});
-            c0.add(new String[]{"Chemical symbol for gold?", "Au", "0"});
-            c0.add(new String[]{"Who wrote Romeo and Juliet?", "William Shakespeare", "0"});
-            write("c3", c0);
-            List<String[]> n0 = new ArrayList<>();
-            n0.add(new String[]{"Welcome to Recallo", "Write notes here. They save automatically on your phone. Tap a note to edit it."});
-            write("n3", n0);
-            List<String[]> t0 = new ArrayList<>();
-            t0.add(new String[]{"Review 10 flashcards", "0"});
-            t0.add(new String[]{"Do one 25 min focus session", "0"});
-            write("t3", t0);
-            sp.edit().putBoolean("seeded3", true).apply();
+        cls = sp.getString("cls", null);
+        cards = read("c4");
+        notes = read("n4");
+        tasks = read("t4");
+        subs = read("s4");
+        if (cls != null && subs.isEmpty()) {
+            for (String s : defaultSubs(cls)) subs.add(new String[]{s});
+            write("s4", subs);
         }
-        cards = read("c3");
-        notes = read("n3");
-        tasks = read("t3");
+        if (!subs.isEmpty()) sub = subs.get(0)[0];
 
         getWindow().setStatusBarColor(c("#0F0C29"));
         getWindow().setNavigationBarColor(c("#24243E"));
@@ -653,7 +876,10 @@ public class MainActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.addView(text("Recallo \u2728", 30, "#FFFFFF", true));
-        titles.addView(text("Study smarter, not longer.", 13, "#B8B5D9", false));
+        tvClass = text(cls == null ? "Pick your class" : cls + " \u25BE", 14, "#FF8FC0", true);
+        tvClass.setPadding(0, dp(4), 0, dp(4));
+        tvClass.setOnClickListener(v -> showClassPicker());
+        titles.addView(tvClass);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, W, 1f);
         header.addView(titles, tp);
         tvStreak = text("", 16, "#FFFFFF", true);
