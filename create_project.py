@@ -26,8 +26,8 @@ android {
         applicationId 'com.recallo.app'
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName '4.0'
+        versionCode 6
+        versionName '6.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -83,14 +83,13 @@ w("app/src/main/res/drawable/ic_logo.xml", """<?xml version="1.0" encoding="utf-
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group>
-        <clip-path android:pathData="M28,0 h52 a28,28 0 0 1 28,28 v52 a28,28 0 0 1 -28,28 h-52 a28,28 0 0 1 -28,-28 v-52 a28,28 0 0 1 28,-28 z" />
-        <path android:fillColor="#14102E" android:pathData="M0,0 h108 v108 h-108 z" />
-        <path android:fillColor="#FF3CAC" android:pathData="M-22,24 a46,46 0 1 0 92,0 a46,46 0 1 0 -92,0" />
-        <path android:fillColor="#2BD2FF" android:pathData="M44,92 a44,44 0 1 0 88,0 a44,44 0 1 0 -88,0" />
-        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M36,28 h20 a16,16 0 0 1 4,31.5 l14,18.5 h-12 l-13,-17.5 h-3 v17.5 h-10 z M46,37 v13 h9 a6.5,6.5 0 0 0 0,-13 z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M86,14 C87,20 89,22 95,23 C89,24 87,26 86,32 C85,26 83,24 77,23 C83,22 85,20 86,14 Z" />
-    </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M0,0 h108 v108 h-108 z" />
+    <path android:fillColor="#FF4F9A" android:pathData="M54,70 C44,62 30,60 18,62 L18,28 C30,26 44,28 54,36 Z" />
+    <path android:fillColor="#7C3AED" android:pathData="M54,70 C64,62 78,60 90,62 L90,28 C78,26 64,28 54,36 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:pathData="M54,36 L54,70" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M25,38 L46,43 M25,46 L46,51 M25,54 L46,59 M62,43 L83,38 M62,51 L83,46 M62,59 L83,54" />
+    <path android:fillColor="#2BD2FF" android:pathData="M54,6 C55,11 57,13 62,14 C57,15 55,17 54,22 C53,17 51,15 46,14 C51,13 53,11 54,6 Z" />
+    <path android:strokeColor="#1B1745" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M15,95 L15,84 L21,84 L23,86 L23,89 L21,91 L15,91 M19,91 L23,95 M34.7,84 L26.7,84 L26.7,95 L34.7,95 M26.7,89.5 L32.7,89.5 M46.4,84 L38.4,84 L38.4,95 L46.4,95 M50.1,95 L54.1,84 L58.1,95 M51.9,91 L56.3,91 M61.8,84 L61.8,95 L69.8,95 M73.5,84 L73.5,95 L81.5,95 M85.2,84 L93.2,84 L93.2,95 L85.2,95 Z" />
 </vector>
 """)
 
@@ -132,10 +131,10 @@ public class MainActivity extends Activity {
 
     SharedPreferences sp;
     List<String[]> cards, notes, tasks, subs;
-    String cls, sub = "";
+    String cls, sub = "", name = null;
     ScrollView content;
     TextView[] tabs = new TextView[5];
-    TextView tvStreak, tvTimer, tvClass;
+    TextView tvStreak, tvTimer, tvClass, tvHello;
     int tab = 0, idx = 0, animMode = 0;
     boolean showAns = false;
     Random rnd = new Random();
@@ -385,10 +384,60 @@ public class MainActivity extends Activity {
         return hs;
     }
 
+    String greet() {
+        int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        String g = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : (h < 21 ? "Good evening" : "Good night"));
+        return g + (name == null ? "" : ", " + name) + " \uD83D\uDC4B";
+    }
+
+    void showNamePage() {
+        LinearLayout ll = page();
+        ll.addView(text("Welcome to Recallo \u2728", 26, "#FFFFFF", true));
+        ll.addView(text("First, what's your first name?", 15, "#B8B5D9", false), lp(M, W, 0, dp(4), 0, dp(20)));
+        final EditText e = field("Your first name");
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(c("#8E8BB5"));
+        e.setTextSize(20);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        if (name != null) e.setText(name);
+        ll.addView(e, lp(M, W, 0, 0, 0, dp(20)));
+        Button go = pill(name == null ? "Continue" : "Save name", "#FF4F9A");
+        go.setOnClickListener(v -> {
+            String n = e.getText().toString().trim();
+            if (n.isEmpty()) {
+                Toast.makeText(this, "Type your name", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            name = n;
+            sp.edit().putString("name", n).apply();
+            tvHello.setText(greet());
+            selectTab(tab);
+        });
+        ll.addView(go, lp(M, dp(58), 0, 0, 0, 0));
+    }
+
+    void showSettings() {
+        LinearLayout ll = page();
+        ll.addView(text("Settings \u2699", 24, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(16)));
+        ll.addView(text("Name", 13, "#B8B5D9", true));
+        ll.addView(text(name == null ? "-" : name, 20, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(8)));
+        Button en = pill("Change name", "#3A3380");
+        en.setOnClickListener(v -> showNamePage());
+        ll.addView(en, lp(M, dp(58), 0, 0, 0, dp(20)));
+        ll.addView(text("Class", 13, "#B8B5D9", true));
+        ll.addView(text(cls == null ? "-" : cls, 20, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(8)));
+        Button ec = pill("Change class", "#7C3AED");
+        ec.setOnClickListener(v -> showClassPicker());
+        ll.addView(ec, lp(M, dp(58), 0, 0, 0, dp(20)));
+        Button back = pill("Back to study", "#FF4F9A");
+        back.setOnClickListener(v -> selectTab(tab));
+        ll.addView(back, lp(M, dp(58), 0, 0, 0, 0));
+    }
+
     void showClassPicker() {
         LinearLayout ll = page();
-        ll.addView(text("Hey! \uD83D\uDC4B", 28, "#FFFFFF", true));
-        ll.addView(text("Which class are you in? We'll set up your subjects.", 15, "#B8B5D9", false),
+        ll.addView(text("Which class are you in?", 26, "#FFFFFF", true));
+        ll.addView(text("We'll set up your subjects.", 15, "#B8B5D9", false),
             lp(M, W, 0, dp(4), 0, dp(20)));
         for (final String cl : CLASSES) {
             Button b = pill(cl, "#3A3380");
@@ -829,6 +878,11 @@ public class MainActivity extends Activity {
     // ---------------- APP ----------------
     void selectTab(int t) {
         tvTimer = null;
+        tvHello.setText(greet());
+        if (name == null) {
+            showNamePage();
+            return;
+        }
         if (cls == null) {
             showClassPicker();
             return;
@@ -852,6 +906,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         sp = getSharedPreferences("recallo", MODE_PRIVATE);
         cls = sp.getString("cls", null);
+        name = sp.getString("name", null);
         cards = read("c4");
         notes = read("n4");
         tasks = read("t4");
@@ -875,13 +930,18 @@ public class MainActivity extends Activity {
         header.setPadding(dp(20), dp(22), dp(20), dp(10));
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.addView(text("Recallo \u2728", 30, "#FFFFFF", true));
+        tvHello = text(greet(), 22, "#FFFFFF", true);
+        titles.addView(tvHello);
         tvClass = text(cls == null ? "Pick your class" : cls + " \u25BE", 14, "#FF8FC0", true);
         tvClass.setPadding(0, dp(4), 0, dp(4));
         tvClass.setOnClickListener(v -> showClassPicker());
         titles.addView(tvClass);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, W, 1f);
         header.addView(titles, tp);
+        TextView gear = text("\u2699", 26, "#FFFFFF", false);
+        gear.setPadding(dp(12), dp(6), dp(12), dp(6));
+        gear.setOnClickListener(v -> showSettings());
+        header.addView(gear);
         tvStreak = text("", 16, "#FFFFFF", true);
         tvStreak.setPadding(dp(14), dp(8), dp(14), dp(8));
         tvStreak.setBackground(rounded(c("#26FFFFFF"), 18));
