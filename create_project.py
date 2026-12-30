@@ -26,8 +26,8 @@ android {
         applicationId 'com.recallo.app'
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName '6.0'
+        versionCode 7
+        versionName '7.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -38,10 +38,13 @@ android {
 
 w("app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Recallo"
         android:icon="@drawable/ic_logo"
         android:theme="@style/AppTheme">
+        <receiver android:name=".FocusReceiver" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -54,6 +57,24 @@ w("app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf-8"?>
 """)
 
 w("app/src/main/res/values/styles.xml", """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:alertDialogTheme">@style/GenZDialog</item>
+    </style>
+    <style name="GenZDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorAccent">#E0357F</item>
+        <item name="android:colorControlNormal">#8E8BB5</item>
+        <item name="android:colorControlActivated">#E0357F</item>
+        <item name="android:textColorPrimary">#1B1745</item>
+        <item name="android:textColorSecondary">#6B6890</item>
+        <item name="android:textColorHint">#8E8BB5</item>
+        <item name="android:textColor">#1B1745</item>
+    </style>
+</resources>
+""")
+
+w("app/src/main/res/values-night/styles.xml", """<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:alertDialogTheme">@style/GenZDialog</item>
@@ -72,6 +93,14 @@ w("app/src/main/res/values/styles.xml", """<?xml version="1.0" encoding="utf-8"?
 """)
 
 w("app/src/main/res/drawable/dialog_bg.xml", """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FFFFFF" />
+    <corners android:radius="28dp" />
+    <stroke android:width="1.5dp" android:color="#66FF4F9A" />
+</shape>
+""")
+
+w("app/src/main/res/drawable-night/dialog_bg.xml", """<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="#1B1745" />
     <corners android:radius="28dp" />
@@ -93,30 +122,124 @@ w("app/src/main/res/drawable/ic_logo.xml", """<?xml version="1.0" encoding="utf-
 </vector>
 """)
 
+w("app/src/main/res/drawable/ic_cards.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M4,8 h12 a2,2 0 0 1 2,2 v9 a2,2 0 0 1 -2,2 h-12 a2,2 0 0 1 -2,-2 v-9 a2,2 0 0 1 2,-2 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M7,3 h13 a2,2 0 0 1 2,2 v10 a2,2 0 0 1 -2,2 v-12 h-13 z" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_quiz.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M2,12 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 z M4,12 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 z M7,12 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0 z M9,12 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 z M10.8,12 a1.2,1.2 0 1 0 2.4,0 a1.2,1.2 0 1 0 -2.4,0 z" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_notes.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M6,2 h8 l6,6 v12 a2,2 0 0 1 -2,2 h-12 a2,2 0 0 1 -2,-2 v-16 a2,2 0 0 1 2,-2 z M8,12 h8 v1.8 h-8 z M8,16 h5 v1.8 h-5 z" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_focus.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M9,1 h6 v2 h-6 z" />
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M4,14 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 z M6,14 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0 z M11,9 h2 v5.5 h-2 z" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_tasks.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M5,3 h14 a2,2 0 0 1 2,2 v14 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 v-14 a2,2 0 0 1 2,-2 z M5,5 v14 h14 v-14 z M7.5,12.5 L9,11 L11,13 L15.5,8.5 L17,10 L11,16 z" />
+</vector>
+""")
+
+w("app/src/main/java/com/recallo/app/FocusReceiver.java", r"""package com.recallo.app;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
+
+public class FocusReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context ctx, Intent intent) {
+        MainActivity.buzz(ctx);
+        MainActivity.notifyUser(ctx, 1, "Focus session done! \uD83C\uDF89", "Great work. Take a short break.");
+        try {
+            Uri u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            Ringtone r = RingtoneManager.getRingtone(ctx, u);
+            if (r != null) r.play();
+        } catch (Exception e) { }
+    }
+}
+""")
+
 w("app/src/main/java/com/recallo/app/MainActivity.java", r"""package com.recallo.app;
 
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.ExifInterface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONArray;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -126,6 +249,7 @@ public class MainActivity extends Activity {
 
     static final int M = LinearLayout.LayoutParams.MATCH_PARENT;
     static final int W = LinearLayout.LayoutParams.WRAP_CONTENT;
+    static final int REQ_IMG = 11;
     static final String[] CLASSES = {"Class 6-8", "Class 9-10", "Class 11-12 Science",
         "Class 11-12 Commerce", "College"};
 
@@ -134,18 +258,99 @@ public class MainActivity extends Activity {
     String cls, sub = "", name = null;
     ScrollView content;
     TextView[] tabs = new TextView[5];
-    TextView tvStreak, tvTimer, tvClass, tvHello;
+    Drawable[] icons = new Drawable[5];
+    TextView tvStreak, tvTimer, tvClass, tvHello, tvQuote;
     int tab = 0, idx = 0, animMode = 0;
-    boolean showAns = false;
+    boolean showAns = false, animateNext = false, fg = true, dark = true;
+    String TX, SUB, GLASS, CHIP, NAVBG, OFF, MUTE, ACC, BG1, BG2, BG3;
     Random rnd = new Random();
     int quizScore = 0, quizTotal = 0;
     String[] qCard = null;
     String picked = null;
     boolean answered = false;
     List<String> opts = new ArrayList<>();
+    List<String[]> testQs = new ArrayList<>();
+    List<String> tOpts = new ArrayList<>();
+    List<String[]> tWrong = new ArrayList<>();
+    List<String> tWrongPick = new ArrayList<>();
+    int tIdx = 0, tScore = 0;
+    boolean testDone = false;
     CountDownTimer timer;
     long totalMs = 25 * 60000L, leftMs = 25 * 60000L;
     boolean running = false;
+    int lastSlot = 0;
+
+    // ---------------- ALERTS ----------------
+    static void buzz(Context ctx) {
+        try {
+            Vibrator v = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            long[] p = {0, 400, 200, 400, 200, 700};
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(p, -1));
+            else v.vibrate(p, -1);
+        } catch (Exception e) { }
+    }
+
+    static void notifyUser(Context ctx, int id, String title, String msg) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            Notification.Builder nb;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("recallo", "Recallo",
+                    NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                nm.createNotificationChannel(ch);
+                nb = new Notification.Builder(ctx, "recallo");
+            } else {
+                nb = new Notification.Builder(ctx);
+            }
+            Intent open = new Intent(ctx, MainActivity.class);
+            PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            nb.setSmallIcon(R.drawable.ic_cards).setContentTitle(title).setContentText(msg)
+                .setAutoCancel(true).setContentIntent(pi);
+            nm.notify(id, nb.build());
+        } catch (Exception e) { }
+    }
+
+    PendingIntent alarmPI() {
+        return PendingIntent.getBroadcast(this, 5, new Intent(this, FocusReceiver.class),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    void setAlarm(long ms) {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + ms, alarmPI());
+        } catch (Exception e) { }
+    }
+
+    void cancelAlarm() {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            am.cancel(alarmPI());
+        } catch (Exception e) { }
+    }
+
+    boolean screenOn() {
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        return pm.isInteractive();
+    }
+
+    // ---------------- THEME + HELPERS ----------------
+    void initTheme() {
+        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+        if (dark) {
+            TX = "#FFFFFF"; SUB = "#B8B5D9"; GLASS = "#1FFFFFFF"; CHIP = "#1FFFFFFF";
+            NAVBG = "#1F1B4D"; OFF = "#9A97C7"; MUTE = "#8E8BB5"; ACC = "#FF8FC0";
+            BG1 = "#0F0C29"; BG2 = "#302B63"; BG3 = "#24243E";
+        } else {
+            TX = "#1B1745"; SUB = "#6B6890"; GLASS = "#FFFFFF"; CHIP = "#EDE7FF";
+            NAVBG = "#FFFFFF"; OFF = "#8E8BB5"; MUTE = "#8E8BB5"; ACC = "#E0357F";
+            BG1 = "#FFF1F8"; BG2 = "#F3EDFF"; BG3 = "#EAF4FF";
+        }
+    }
 
     int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
     int c(String s) { return Color.parseColor(s); }
@@ -189,6 +394,15 @@ public class MainActivity extends Activity {
         b.setBackground(rounded(c(color), 30));
         b.setStateListAnimator(null);
         b.setMinHeight(dp(56));
+        b.setOnTouchListener((v, e) -> {
+            int a = e.getAction();
+            if (a == MotionEvent.ACTION_DOWN) {
+                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(80).start();
+            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+            }
+            return false;
+        });
         return b;
     }
 
@@ -204,6 +418,16 @@ public class MainActivity extends Activity {
         box.setPadding(dp(24), dp(8), dp(24), 0);
         for (View v : vs) box.addView(v);
         return box;
+    }
+
+    void roundView(View v, final int r) {
+        v.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline o) {
+                o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(r));
+            }
+        });
+        v.setClipToOutline(true);
     }
 
     List<String[]> read(String key) {
@@ -253,10 +477,52 @@ public class MainActivity extends Activity {
         ll.setPadding(dp(20), dp(8), dp(20), dp(16));
         content.removeAllViews();
         content.addView(ll);
+        if (animateNext) {
+            animateNext = false;
+            content.scrollTo(0, 0);
+            ll.setAlpha(0f);
+            ll.setTranslationY(dp(28));
+            ll.animate().alpha(1f).translationY(0f).setDuration(340)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        }
         return ll;
     }
 
-    // ---------------- CLASS + SUBJECTS ----------------
+    String quote() {
+        String[] q = {
+            "Rest, recharge, then rise again. \u2728",
+            "Small steps every day beat big plans someday. \uD83D\uDE80",
+            "Your future self is watching. Make them proud. \uD83C\uDF1F",
+            "Tired is a signal to rest, not to quit. \uD83D\uDCAA",
+            "Choose what you want most over what you want now. \uD83C\uDFAF",
+            "One more chapter. One more question. One more win. \uD83D\uDD25",
+            "Progress, not perfection. Keep showing up. \uD83D\uDC9C"};
+        return q[Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1];
+    }
+
+    Bitmap loadBmp(String path, int max) {
+        try {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, o);
+            int s = 1;
+            while (o.outWidth / s > max * 2 || o.outHeight / s > max * 2) s *= 2;
+            BitmapFactory.Options o2 = new BitmapFactory.Options();
+            o2.inSampleSize = s;
+            Bitmap b = BitmapFactory.decodeFile(path, o2);
+            if (b == null) return null;
+            int ori = new ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
+            int deg = ori == 6 ? 90 : (ori == 3 ? 180 : (ori == 8 ? 270 : 0));
+            if (deg != 0) {
+                Matrix m = new Matrix();
+                m.postRotate(deg);
+                b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+            }
+            return b;
+        } catch (Exception | OutOfMemoryError e) {
+            return null;
+        }
+    }    // ---------------- CLASS + SUBJECTS ----------------
     String[] defaultSubs(String cl) {
         if (cl.equals("Class 6-8"))
             return new String[]{"Maths", "Science", "English", "Social Science", "Hindi"};
@@ -274,48 +540,87 @@ public class MainActivity extends Activity {
     }
 
     void seedFor(String cl) {
-        if (sp.getBoolean("seed_" + cl, false)) return;
+        if (sp.getBoolean("seed7_" + cl, false)) return;
         if (cl.equals("Class 6-8")) {
-            addCard("Maths", "What is the value of pi (approx)?", "3.14");
-            addCard("Science", "Which gas do plants absorb?", "Carbon dioxide");
+            addCard("Maths", "Value of \u03C0 (approx)?", "3.14");
+            addCard("Maths", "What is \u221A144?", "12");
+            addCard("Maths", "What is 7\u00B2?", "49");
+            addCard("Maths", "Hard: LCM of 12 and 18?", "36");
+            addCard("Science", "Which gas do plants absorb?", "Carbon dioxide (CO\u2082)");
+            addCard("Science", "Chemical formula of water?", "H\u2082O");
+            addCard("Science", "Hard: Which part of a plant cell makes food?", "Chloroplast");
             addCard("English", "Synonym of 'big'?", "Large");
+            addCard("English", "Antonym of 'ancient'?", "Modern");
+            addCard("English", "Hard: Plural of 'criterion'?", "Criteria");
             addCard("Social Science", "First Prime Minister of India?", "Jawaharlal Nehru");
+            addCard("Social Science", "Longest river in India?", "Ganga");
+            addCard("Social Science", "Hard: Which empire built the Red Fort?", "Mughal Empire (Shah Jahan)");
             addCard("Hindi", "Hindi word for 'sun'?", "Suraj");
+            addCard("Hindi", "Opposite of 'din' (day)?", "Raat (night)");
         } else if (cl.equals("Class 9-10")) {
-            addCard("Maths", "Area of a circle?", "pi x r squared");
-            addCard("Science", "SI unit of force?", "Newton");
+            addCard("Maths", "Area of a circle?", "\u03C0r\u00B2");
+            addCard("Maths", "(a + b)\u00B2 = ?", "a\u00B2 + 2ab + b\u00B2");
+            addCard("Maths", "Quadratic formula?", "x = (\u2212b \u00B1 \u221A(b\u00B2 \u2212 4ac)) / 2a");
+            addCard("Maths", "Hard: sin\u00B2\u03B8 + cos\u00B2\u03B8 = ?", "1");
+            addCard("Science", "SI unit of force?", "Newton (N)");
+            addCard("Science", "Formula for speed?", "Distance \u00F7 Time");
+            addCard("Science", "Hard: Newton's second law?", "F = m \u00D7 a");
             addCard("Social Science", "Year India became independent?", "1947");
+            addCard("Social Science", "Chairman of the Drafting Committee of the Constitution?", "Dr B. R. Ambedkar");
+            addCard("Social Science", "Hard: The French Revolution began in?", "1789");
             addCard("English", "Past tense of 'go'?", "Went");
+            addCard("English", "Hard: What is an oxymoron?", "Two opposite words together, like 'deafening silence'");
             addCard("Hindi", "Hindi word for 'water'?", "Jal / Paani");
+            addCard("Hindi", "Hard: 'Alankar' means?", "Figure of speech (ornament)");
         } else if (cl.equals("Class 11-12 Science")) {
-            addCard("Physics", "SI unit of power?", "Watt");
+            addCard("Physics", "SI unit of power?", "Watt (W)");
+            addCard("Physics", "Kinetic energy formula?", "\u00BD m v\u00B2");
+            addCard("Physics", "Ohm's law?", "V = I R");
+            addCard("Physics", "Hard: Escape velocity of Earth (approx)?", "11.2 km/s");
             addCard("Chemistry", "Atomic number of Carbon?", "6");
-            addCard("Maths", "Derivative of sin x?", "cos x");
+            addCard("Chemistry", "Avogadro's number?", "6.022 \u00D7 10\u00B2\u00B3");
+            addCard("Chemistry", "Hard: Hybridisation of carbon in CH\u2084?", "sp\u00B3");
+            addCard("Maths", "d/dx (sin x) = ?", "cos x");
+            addCard("Maths", "\u222B (1/x) dx = ?", "ln|x| + C");
+            addCard("Maths", "Hard: lim (x\u21920) sin x / x = ?", "1");
+            addCard("Maths", "Hard: e^(i\u03C0) + 1 = ?", "0");
             addCard("Biology", "Powerhouse of the cell?", "Mitochondria");
+            addCard("Biology", "Number of chromosomes in a human cell?", "46");
+            addCard("Biology", "Hard: Enzyme that unwinds DNA?", "Helicase");
             addCard("English", "Who wrote Hamlet?", "William Shakespeare");
+            addCard("English", "Hard: Meaning of 'ephemeral'?", "Lasting a very short time");
         } else if (cl.equals("Class 11-12 Commerce")) {
             addCard("Accountancy", "Accounting equation?", "Assets = Liabilities + Equity");
+            addCard("Accountancy", "Hard: Straight-line depreciation?", "(Cost \u2212 Scrap value) \u00F7 Useful life");
             addCard("Business Studies", "SWOT stands for?", "Strengths, Weaknesses, Opportunities, Threats");
+            addCard("Business Studies", "Hard: Who gave the 14 principles of management?", "Henri Fayol");
             addCard("Economics", "What is GDP?", "Total value of goods and services produced in a country");
+            addCard("Economics", "Law of demand?", "Price \u2191, quantity demanded \u2193");
+            addCard("Economics", "Hard: Price elasticity of demand?", "% change in quantity \u00F7 % change in price");
             addCard("Maths", "15% of 200?", "30");
+            addCard("Maths", "Hard: Compound interest amount?", "A = P(1 + r/n)^(nt)");
             addCard("English", "Who wrote Hamlet?", "William Shakespeare");
         } else {
-            addCard("Maths", "Integral of 1/x?", "ln|x| + C");
+            addCard("Maths", "\u222B (1/x) dx = ?", "ln|x| + C");
+            addCard("Maths", "Derivative of e^x?", "e^x");
+            addCard("Maths", "Hard: Determinant of [[a, b], [c, d]]?", "ad \u2212 bc");
             addCard("Programming", "CPU stands for?", "Central Processing Unit");
-            addCard("Economics", "Law of demand?", "Price goes up, quantity demanded goes down");
+            addCard("Programming", "Hard: Time complexity of binary search?", "O(log n)");
+            addCard("Economics", "Law of demand?", "Price \u2191, quantity demanded \u2193");
+            addCard("Economics", "Hard: What is opportunity cost?", "Value of the next best alternative given up");
             addCard("English", "What is a thesis statement?", "The main argument of an essay");
             addCard("General", "GPA stands for?", "Grade Point Average");
         }
         notes.add(new String[]{defaultSubs(cl)[0], "Welcome to Recallo",
-            "Write notes here. They save on your phone. Tap a note to edit it."});
+            "Write notes here, or add a photo of your handwritten notes. Tap a note to open it."});
         if (tasks.isEmpty()) {
             tasks.add(new String[]{"Review 10 flashcards", "0"});
-            tasks.add(new String[]{"Do one focus session", "0"});
+            tasks.add(new String[]{"Take a Test yourself quiz", "0"});
             write("t4", tasks);
         }
         write("c4", cards);
         write("n4", notes);
-        sp.edit().putBoolean("seed_" + cl, true).apply();
+        sp.edit().putBoolean("seed7_" + cl, true).apply();
     }
 
     List<String[]> subjCards() {
@@ -337,9 +642,9 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         for (final String[] s : subs) {
             boolean on = s[0].equals(sub);
-            TextView chip = text(s[0], 14, on ? "#FFFFFF" : "#B8B5D9", true);
+            TextView chip = text(s[0], 14, on ? "#FFFFFF" : SUB, true);
             chip.setPadding(dp(16), dp(9), dp(16), dp(9));
-            chip.setBackground(on ? grad("#FF4F9A", "#7C3AED", 20) : rounded(c("#1FFFFFFF"), 20));
+            chip.setBackground(on ? grad("#FF4F9A", "#7C3AED", 20) : rounded(c(CHIP), 20));
             chip.setOnClickListener(v -> {
                 sub = s[0];
                 idx = 0;
@@ -362,7 +667,7 @@ public class MainActivity extends Activity {
             });
             row.addView(chip, lp(W, W, 0, 0, dp(8), 0));
         }
-        TextView plus = text("+ Subject", 14, "#FF8FC0", true);
+        TextView plus = text("+ Subject", 14, ACC, true);
         plus.setPadding(dp(16), dp(9), dp(16), dp(9));
         plus.setBackground(rounded(c("#33FF4F9A"), 20));
         plus.setOnClickListener(v -> {
@@ -385,18 +690,18 @@ public class MainActivity extends Activity {
     }
 
     String greet() {
-        int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         String g = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : (h < 21 ? "Good evening" : "Good night"));
         return g + (name == null ? "" : ", " + name) + " \uD83D\uDC4B";
     }
 
     void showNamePage() {
         LinearLayout ll = page();
-        ll.addView(text("Welcome to Recallo \u2728", 26, "#FFFFFF", true));
-        ll.addView(text("First, what's your first name?", 15, "#B8B5D9", false), lp(M, W, 0, dp(4), 0, dp(20)));
+        ll.addView(text("Welcome to Recallo \u2728", 26, TX, true));
+        ll.addView(text("First, what's your first name?", 15, SUB, false), lp(M, W, 0, dp(4), 0, dp(20)));
         final EditText e = field("Your first name");
-        e.setTextColor(Color.WHITE);
-        e.setHintTextColor(c("#8E8BB5"));
+        e.setTextColor(c(TX));
+        e.setHintTextColor(c(MUTE));
         e.setTextSize(20);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         if (name != null) e.setText(name);
@@ -417,27 +722,31 @@ public class MainActivity extends Activity {
     }
 
     void showSettings() {
+        animateNext = true;
         LinearLayout ll = page();
-        ll.addView(text("Settings \u2699", 24, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(16)));
-        ll.addView(text("Name", 13, "#B8B5D9", true));
-        ll.addView(text(name == null ? "-" : name, 20, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(8)));
+        ll.addView(text("Settings \u2699", 24, TX, true), lp(M, W, 0, 0, 0, dp(16)));
+        ll.addView(text("Name", 13, SUB, true));
+        ll.addView(text(name == null ? "-" : name, 20, TX, true), lp(M, W, 0, 0, 0, dp(8)));
         Button en = pill("Change name", "#3A3380");
         en.setOnClickListener(v -> showNamePage());
         ll.addView(en, lp(M, dp(58), 0, 0, 0, dp(20)));
-        ll.addView(text("Class", 13, "#B8B5D9", true));
-        ll.addView(text(cls == null ? "-" : cls, 20, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(8)));
+        ll.addView(text("Class", 13, SUB, true));
+        ll.addView(text(cls == null ? "-" : cls, 20, TX, true), lp(M, W, 0, 0, 0, dp(8)));
         Button ec = pill("Change class", "#7C3AED");
         ec.setOnClickListener(v -> showClassPicker());
         ll.addView(ec, lp(M, dp(58), 0, 0, 0, dp(20)));
+        ll.addView(text("Theme follows your phone's light or dark mode.", 13, SUB, false),
+            lp(M, W, 0, 0, 0, dp(20)));
         Button back = pill("Back to study", "#FF4F9A");
         back.setOnClickListener(v -> selectTab(tab));
         ll.addView(back, lp(M, dp(58), 0, 0, 0, 0));
     }
 
     void showClassPicker() {
+        animateNext = true;
         LinearLayout ll = page();
-        ll.addView(text("Which class are you in?", 26, "#FFFFFF", true));
-        ll.addView(text("We'll set up your subjects.", 15, "#B8B5D9", false),
+        ll.addView(text("Which class are you in?", 26, TX, true));
+        ll.addView(text("We'll set up your subjects.", 15, SUB, false),
             lp(M, W, 0, dp(4), 0, dp(20)));
         for (final String cl : CLASSES) {
             Button b = pill(cl, "#3A3380");
@@ -467,7 +776,7 @@ public class MainActivity extends Activity {
         int known = 0;
         for (String[] s : list) if (s[3].equals("1")) known++;
         ll.addView(text("\u2705  " + known + "/" + list.size() + " mastered   \u2022   tap the card to flip",
-            13, "#B8B5D9", false), lp(M, W, 0, 0, 0, dp(12)));
+            13, SUB, false), lp(M, W, 0, 0, 0, dp(12)));
 
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -525,7 +834,7 @@ public class MainActivity extends Activity {
         add.setOnClickListener(v -> cardDialog());
         ll.addView(add, lp(M, dp(58), 0, dp(16), 0, 0));
 
-        TextView del = text("Delete this card", 13, "#8E8BB5", false);
+        TextView del = text("Delete this card", 13, MUTE, false);
         del.setGravity(Gravity.CENTER);
         del.setPadding(0, dp(16), 0, dp(8));
         del.setOnClickListener(v -> {
@@ -582,20 +891,29 @@ public class MainActivity extends Activity {
     }
 
     // ---------------- QUIZ ----------------
+    List<String> makeOpts(String[] card) {
+        String right = card[2];
+        List<String> same = new ArrayList<>();
+        List<String> other = new ArrayList<>();
+        for (String[] cd : cards) {
+            String a = cd[2];
+            if (a.equals(right) || same.contains(a) || other.contains(a)) continue;
+            if (cd[0].equals(card[0])) same.add(a); else other.add(a);
+        }
+        Collections.shuffle(same);
+        Collections.shuffle(other);
+        List<String> o = new ArrayList<>();
+        o.add(right);
+        for (String a : same) if (o.size() < 4) o.add(a);
+        for (String a : other) if (o.size() < 4) o.add(a);
+        Collections.shuffle(o);
+        return o;
+    }
+
     void newQuiz() {
         List<String[]> l = subjCards();
         qCard = l.get(rnd.nextInt(l.size()));
-        String right = qCard[2];
-        List<String> pool = new ArrayList<>();
-        for (String[] cd : cards) {
-            String a = cd[2];
-            if (!a.equals(right) && !pool.contains(a)) pool.add(a);
-        }
-        Collections.shuffle(pool);
-        opts = new ArrayList<>();
-        opts.add(right);
-        for (int i = 0; i < pool.size() && i < 3; i++) opts.add(pool.get(i));
-        Collections.shuffle(opts);
+        opts = makeOpts(qCard);
         answered = false;
         picked = null;
     }
@@ -606,15 +924,21 @@ public class MainActivity extends Activity {
             qCard = null;
             showQuiz();
         }), lp(M, W, 0, 0, 0, dp(12)));
+        Button tb = pill("\uD83D\uDCDD Test yourself", "#FF4F9A");
+        tb.setOnClickListener(v -> {
+            animateNext = true;
+            showTestSetup();
+        });
+        ll.addView(tb, lp(M, dp(54), 0, 0, 0, dp(14)));
         if (subjCards().isEmpty() || cards.size() < 3) {
             ll.addView(text("Add cards for " + sub + " first. You need at least 3 cards in total for quiz mode.",
-                16, "#FFFFFF", true));
+                16, TX, true));
             return;
         }
         if (qCard == null || !cards.contains(qCard) || !qCard[0].equals(sub) || opts.isEmpty()) newQuiz();
         final String right = qCard[2];
 
-        ll.addView(text("\uD83C\uDFAF  Score " + quizScore + "/" + quizTotal, 14, "#B8B5D9", true),
+        ll.addView(text("\uD83C\uDFAF  Score " + quizScore + "/" + quizTotal, 14, SUB, true),
             lp(M, W, 0, 0, 0, dp(12)));
         TextView qv = text(qCard[1], 24, "#FFFFFF", true);
         qv.setGravity(Gravity.CENTER);
@@ -647,41 +971,188 @@ public class MainActivity extends Activity {
             Button next = pill("Next question \u2192", "#FF4F9A");
             next.setOnClickListener(v -> {
                 newQuiz();
+                animateNext = true;
                 showQuiz();
             });
             ll.addView(next, lp(M, W, 0, dp(8), 0, 0));
         }
     }
 
+    // ---------------- TEST YOURSELF ----------------
+    void showTestSetup() {
+        LinearLayout ll = page();
+        ll.addView(text("Test yourself \uD83D\uDCDD", 24, TX, true), lp(M, W, 0, 0, 0, dp(6)));
+        ll.addView(text("Answer every question first. Your score and mistakes show at the end. No hints!",
+            14, SUB, false), lp(M, W, 0, 0, 0, dp(18)));
+        int n1 = Math.min(10, subjCards().size());
+        int n2 = Math.min(10, cards.size());
+        Button b1 = pill("This subject: " + sub + " (" + n1 + " questions)", "#7C3AED");
+        b1.setOnClickListener(v -> startTest(false));
+        ll.addView(b1, lp(M, W, 0, 0, 0, dp(10)));
+        Button b2 = pill("Mixed test: all subjects (" + n2 + " questions)", "#FF4F9A");
+        b2.setOnClickListener(v -> startTest(true));
+        ll.addView(b2, lp(M, W, 0, 0, 0, dp(10)));
+        Button back = pill("Back to quiz", "#2B2560");
+        back.setOnClickListener(v -> showQuiz());
+        ll.addView(back, lp(M, W, 0, 0, 0, 0));
+    }
+
+    void startTest(boolean all) {
+        List<String[]> pool = new ArrayList<>(all ? cards : subjCards());
+        if (pool.isEmpty() || cards.size() < 4) {
+            Toast.makeText(this, "Add more cards first (at least 4 in total)", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Collections.shuffle(pool);
+        testQs = new ArrayList<>(pool.subList(0, Math.min(10, pool.size())));
+        tIdx = 0;
+        tScore = 0;
+        tWrong = new ArrayList<>();
+        tWrongPick = new ArrayList<>();
+        testDone = false;
+        tOpts = makeOpts(testQs.get(0));
+        animateNext = true;
+        showTest();
+    }
+
+    void showTest() {
+        if (tIdx >= testQs.size()) {
+            showTestResult();
+            return;
+        }
+        LinearLayout ll = page();
+        final String[] q = testQs.get(tIdx);
+        ll.addView(text("Question " + (tIdx + 1) + " of " + testQs.size(), 14, SUB, true),
+            lp(M, W, 0, 0, 0, dp(8)));
+        LinearLayout bar = new LinearLayout(this);
+        bar.setBackground(rounded(c(CHIP), 6));
+        View fill = new View(this);
+        fill.setBackground(grad("#FF4F9A", "#7C3AED", 6));
+        bar.addView(fill, new LinearLayout.LayoutParams(0, dp(8), tIdx + 1));
+        bar.addView(new View(this), new LinearLayout.LayoutParams(0, dp(8), testQs.size() - tIdx - 1));
+        ll.addView(bar, lp(M, dp(8), 0, 0, 0, dp(16)));
+
+        TextView qv = text(q[1], 24, "#FFFFFF", true);
+        qv.setGravity(Gravity.CENTER);
+        qv.setPadding(dp(24), dp(34), dp(24), dp(34));
+        qv.setBackground(grad("#FF4F9A", "#7C3AED", 28));
+        ll.addView(qv, lp(M, W, 0, 0, 0, dp(18)));
+        for (final String o : tOpts) {
+            Button b = pill(o, "#3A3380");
+            b.setOnClickListener(v -> {
+                if (o.equals(q[2])) {
+                    tScore++;
+                } else {
+                    tWrong.add(q);
+                    tWrongPick.add(o);
+                }
+                tIdx++;
+                if (tIdx < testQs.size()) tOpts = makeOpts(testQs.get(tIdx));
+                animateNext = true;
+                showTest();
+            });
+            ll.addView(b, lp(M, W, 0, 0, 0, dp(10)));
+        }
+    }
+
+    void showTestResult() {
+        LinearLayout ll = page();
+        int total = Math.max(1, testQs.size());
+        int pct = tScore * 100 / total;
+        if (!testDone) {
+            testDone = true;
+            bump();
+        }
+        String msg = pct >= 80 ? "Legend! \uD83D\uDD25" : (pct >= 50 ? "Solid. Keep going \uD83D\uDCAA" : "Time to revise \uD83D\uDCDA");
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(dp(24), dp(30), dp(24), dp(30));
+        card.setBackground(grad("#FF4F9A", "#7C3AED", 30));
+        card.setElevation(dp(10));
+        card.addView(text(tScore + " / " + total, 44, "#FFFFFF", true));
+        card.addView(text(pct + "%", 22, "#FFFFFF", true));
+        card.addView(text(msg, 18, "#FFFFFF", true), lp(W, W, 0, dp(8), 0, 0));
+        ll.addView(card, lp(M, W, 0, 0, 0, dp(18)));
+
+        if (!tWrong.isEmpty()) {
+            ll.addView(text("Review your mistakes", 18, TX, true), lp(M, W, 0, 0, 0, dp(10)));
+        }
+        for (int i = 0; i < tWrong.size(); i++) {
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setPadding(dp(18), dp(14), dp(18), dp(14));
+            item.setBackground(rounded(c(GLASS), 20));
+            item.setElevation(dark ? 0 : dp(3));
+            item.addView(text(tWrong.get(i)[1], 16, TX, true));
+            item.addView(text("Your answer: " + tWrongPick.get(i), 14, "#FF5C7A", false), lp(M, W, 0, dp(6), 0, 0));
+            item.addView(text("Correct: " + tWrong.get(i)[2], 14, "#14B8A6", true), lp(M, W, 0, dp(2), 0, 0));
+            ll.addView(item, lp(M, W, 0, 0, 0, dp(10)));
+        }
+        Button again = pill("Try again", "#FF4F9A");
+        again.setOnClickListener(v -> showTestSetup());
+        ll.addView(again, lp(M, dp(58), 0, dp(8), 0, dp(10)));
+        Button back = pill("Back to quiz", "#2B2560");
+        back.setOnClickListener(v -> {
+            animateNext = true;
+            showQuiz();
+        });
+        ll.addView(back, lp(M, dp(58), 0, 0, 0, 0));
+    }
+
     // ---------------- NOTES ----------------
     void showNotes() {
         LinearLayout ll = page();
         ll.addView(subjectBar(() -> showNotes()), lp(M, W, 0, 0, 0, dp(14)));
-        ll.addView(text("Notes \u2022 " + sub, 22, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(12)));
+        ll.addView(text("Notes \u2022 " + sub, 22, TX, true), lp(M, W, 0, 0, 0, dp(12)));
         int shown = 0;
         for (final String[] n : notes) {
             if (!n[0].equals(sub)) continue;
             shown++;
+            final boolean hasImg = n.length > 3 && !n[3].isEmpty();
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setPadding(dp(18), dp(16), dp(18), dp(16));
-            item.setBackground(rounded(c("#1FFFFFFF"), 22));
-            TextView t = text(n[1], 18, "#FFFFFF", true);
-            TextView p = text(n[2], 14, "#B8B5D9", false);
-            p.setMaxLines(2);
-            p.setEllipsize(TextUtils.TruncateAt.END);
-            item.addView(t);
-            item.addView(p, lp(M, W, 0, dp(4), 0, 0));
-            item.setOnClickListener(v -> noteDialog(n));
+            item.setBackground(rounded(c(GLASS), 22));
+            item.setElevation(dark ? 0 : dp(3));
+            if (hasImg) {
+                Bitmap bm = loadBmp(n[3], 600);
+                if (bm != null) {
+                    ImageView iv = new ImageView(this);
+                    iv.setImageBitmap(bm);
+                    iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    roundView(iv, 14);
+                    item.addView(iv, lp(M, dp(170), 0, 0, 0, dp(10)));
+                }
+            }
+            item.addView(text((hasImg ? "\uD83D\uDCF7 " : "") + n[1], 18, TX, true));
+            if (!n[2].isEmpty()) {
+                TextView p = text(n[2], 14, SUB, false);
+                p.setMaxLines(2);
+                p.setEllipsize(TextUtils.TruncateAt.END);
+                item.addView(p, lp(M, W, 0, dp(4), 0, 0));
+            }
+            item.setOnClickListener(v -> {
+                if (hasImg) photoViewer(n); else noteDialog(n);
+            });
             ll.addView(item, lp(M, W, 0, 0, 0, dp(10)));
         }
         if (shown == 0) {
-            ll.addView(text("No notes in " + sub + " yet. Write your first one!", 15, "#B8B5D9", false),
+            ll.addView(text("No notes in " + sub + " yet. Write one or add a photo!", 15, SUB, false),
                 lp(M, W, 0, 0, 0, dp(10)));
         }
+        LinearLayout row = new LinearLayout(this);
         Button add = pill("+ New note", "#7C3AED");
         add.setOnClickListener(v -> noteDialog(null));
-        ll.addView(add, lp(M, dp(58), 0, dp(10), 0, 0));
+        Button ph = pill("\uD83D\uDCF7 Photo note", "#FF4F9A");
+        ph.setOnClickListener(v -> pickPhoto());
+        LinearLayout.LayoutParams p1 = lp(0, dp(58), 0, 0, dp(6), 0);
+        p1.weight = 1f;
+        LinearLayout.LayoutParams p2 = lp(0, dp(58), dp(6), 0, 0, 0);
+        p2.weight = 1f;
+        row.addView(add, p1);
+        row.addView(ph, p2);
+        ll.addView(row, lp(M, W, 0, dp(10), 0, 0));
     }
 
     void noteDialog(final String[] n) {
@@ -721,6 +1192,64 @@ public class MainActivity extends Activity {
             });
         }
         bd.show();
+    }
+
+    void pickPhoto() {
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.setType("image/*");
+        startActivityForResult(Intent.createChooser(i, "Pick a photo of your notes"), REQ_IMG);
+    }
+
+    @Override
+    protected void onActivityResult(int rc, int res, Intent data) {
+        super.onActivityResult(rc, res, data);
+        if (rc == REQ_IMG && res == RESULT_OK && data != null && data.getData() != null) {
+            try {
+                InputStream in = getContentResolver().openInputStream(data.getData());
+                File f = new File(getFilesDir(), "note_" + System.currentTimeMillis() + ".jpg");
+                OutputStream out = new FileOutputStream(f);
+                byte[] buf = new byte[8192];
+                int len;
+                while ((len = in.read(buf)) > 0) out.write(buf, 0, len);
+                out.close();
+                in.close();
+                askPhotoTitle(f.getAbsolutePath());
+            } catch (Exception e) {
+                Toast.makeText(this, "Could not save the photo", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    void askPhotoTitle(final String path) {
+        final EditText t = field("Title (e.g. Chapter 3 notes)");
+        new AlertDialog.Builder(this).setTitle("Name this photo note").setView(dialogBox(t))
+            .setCancelable(false)
+            .setPositiveButton("Save", (d, x) -> {
+                String ts = t.getText().toString().trim();
+                if (ts.isEmpty()) ts = "Photo note";
+                notes.add(0, new String[]{sub, ts, "", path});
+                write("n4", notes);
+                selectTab(2);
+            })
+            .setNegativeButton("Cancel", (d, x) -> new File(path).delete())
+            .show();
+    }
+
+    void photoViewer(final String[] n) {
+        Bitmap bm = loadBmp(n[3], 1400);
+        ScrollView sv = new ScrollView(this);
+        ImageView iv = new ImageView(this);
+        iv.setAdjustViewBounds(true);
+        if (bm != null) iv.setImageBitmap(bm);
+        sv.addView(iv, new FrameLayout.LayoutParams(M, W));
+        new AlertDialog.Builder(this).setTitle(n[1]).setView(sv)
+            .setPositiveButton("Close", null)
+            .setNeutralButton("Delete", (d, x) -> {
+                new File(n[3]).delete();
+                notes.remove(n);
+                write("n4", notes);
+                showNotes();
+            }).show();
     }    // ---------------- FOCUS ----------------
     String fmt(long ms) {
         long s = ms / 1000;
@@ -729,19 +1258,33 @@ public class MainActivity extends Activity {
 
     void startTimer() {
         if (running) return;
+        if (Build.VERSION.SDK_INT >= 33
+            && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+        }
         running = true;
+        lastSlot = (int) ((totalMs - leftMs) / 300000L);
+        setAlarm(leftMs);
         timer = new CountDownTimer(leftMs, 500) {
             @Override public void onTick(long ms) {
                 leftMs = ms;
                 if (tvTimer != null) tvTimer.setText(fmt(ms));
+                int slot = (int) ((totalMs - ms) / 300000L);
+                if (slot > lastSlot) {
+                    lastSlot = slot;
+                    if (!fg && screenOn()) {
+                        buzz(MainActivity.this);
+                        notifyUser(MainActivity.this, 2, "Eyes off the phone \uD83D\uDCF5",
+                            "Your focus session is running. Put the phone down and keep going!");
+                    }
+                }
             }
             @Override public void onFinish() {
                 running = false;
                 leftMs = totalMs;
                 sp.edit().putInt("sessions", sp.getInt("sessions", 0) + 1).apply();
                 bump();
-                Toast.makeText(MainActivity.this, "Focus session done! \uD83C\uDF89", Toast.LENGTH_LONG).show();
-                if (tab == 3) showFocus();
+                if (tab == 3 && fg) showFocus();
             }
         }.start();
     }
@@ -749,13 +1292,14 @@ public class MainActivity extends Activity {
     void pauseTimer() {
         if (timer != null) timer.cancel();
         running = false;
+        cancelAlarm();
     }
 
     void showFocus() {
         LinearLayout ll = page();
         ll.setGravity(Gravity.CENTER_HORIZONTAL);
-        ll.addView(text("Deep focus", 22, "#FFFFFF", true));
-        ll.addView(text("Phone down. Brain on. Repeat.", 14, "#B8B5D9", false), lp(W, W, 0, 0, 0, dp(20)));
+        ll.addView(text("Deep focus \uD83E\uDDE0", 22, TX, true));
+        ll.addView(text("Phone down. Brain on. Repeat.", 14, SUB, false), lp(W, W, 0, 0, 0, dp(20)));
 
         LinearLayout ring = new LinearLayout(this);
         ring.setGravity(Gravity.CENTER);
@@ -811,7 +1355,7 @@ public class MainActivity extends Activity {
         });
         ll.addView(cus, lp(M, W, 0, 0, 0, dp(16)));
 
-        Button start = pill(running ? "Pause" : "Start focus", running ? "#FF5C7A" : "#14B8A6");
+        Button start = pill(running ? "Pause" : "Start focus \uD83D\uDE80", running ? "#FF5C7A" : "#14B8A6");
         start.setOnClickListener(v -> {
             if (running) pauseTimer(); else startTimer();
             showFocus();
@@ -826,7 +1370,11 @@ public class MainActivity extends Activity {
         });
         ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));
 
-        ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0), 14, "#B8B5D9", true));
+        ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0), 14, SUB, true));
+        TextView info = text("You get a buzz and a sound when time is up. If you leave the app and keep using your phone, you get a nudge every 5 minutes.",
+            12, MUTE, false);
+        info.setGravity(Gravity.CENTER);
+        ll.addView(info, lp(M, W, 0, dp(10), 0, 0));
     }
 
     // ---------------- TASKS ----------------
@@ -834,18 +1382,19 @@ public class MainActivity extends Activity {
         LinearLayout ll = page();
         int left = 0;
         for (String[] s : tasks) if (s[1].equals("0")) left++;
-        ll.addView(text("Study plan", 22, "#FFFFFF", true));
-        ll.addView(text(left + " left   \u2022   tap to tick, press and hold to delete", 13, "#B8B5D9", false),
+        ll.addView(text("Study plan \u26A1", 22, TX, true));
+        ll.addView(text(left + " left   \u2022   tap to tick, press and hold to delete", 13, SUB, false),
             lp(M, W, 0, 0, 0, dp(12)));
-        if (tasks.isEmpty()) ll.addView(text("Nothing planned. Add a task!", 15, "#B8B5D9", false));
+        if (tasks.isEmpty()) ll.addView(text("Nothing planned. Add a task!", 15, SUB, false));
         for (int i = 0; i < tasks.size(); i++) {
             final int pos = i;
             boolean done = tasks.get(i)[1].equals("1");
             TextView tv = text((done ? "\u2611   " : "\u2610   ") + tasks.get(i)[0], 17,
-                done ? "#8E8BB5" : "#FFFFFF", true);
+                done ? MUTE : TX, true);
             if (done) tv.setPaintFlags(tv.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             tv.setPadding(dp(18), dp(16), dp(18), dp(16));
-            tv.setBackground(rounded(c("#1FFFFFFF"), 20));
+            tv.setBackground(rounded(c(GLASS), 20));
+            tv.setElevation(dark ? 0 : dp(3));
             tv.setOnClickListener(v -> {
                 tasks.get(pos)[1] = tasks.get(pos)[1].equals("1") ? "0" : "1";
                 if (tasks.get(pos)[1].equals("1")) bump();
@@ -878,6 +1427,7 @@ public class MainActivity extends Activity {
     // ---------------- APP ----------------
     void selectTab(int t) {
         tvTimer = null;
+        animateNext = true;
         tvHello.setText(greet());
         if (name == null) {
             showNamePage();
@@ -891,8 +1441,11 @@ public class MainActivity extends Activity {
         ensureSub();
         for (int i = 0; i < 5; i++) {
             boolean on = i == t;
-            tabs[i].setTextColor(c(on ? "#FF8FC0" : "#9A97C7"));
-            tabs[i].setBackground(on ? rounded(c("#33FF4F9A"), 18) : null);
+            int col = c(on ? "#FF4F9A" : OFF);
+            tabs[i].setTextColor(col);
+            icons[i].setTint(col);
+            tabs[i].setCompoundDrawables(null, icons[i], null, null);
+            tabs[i].setBackground(on ? rounded(c(dark ? "#33FF4F9A" : "#1AFF4F9A"), 18) : null);
         }
         if (t == 0) { animMode = 0; showCards(); }
         else if (t == 1) showQuiz();
@@ -904,6 +1457,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        initTheme();
         sp = getSharedPreferences("recallo", MODE_PRIVATE);
         cls = sp.getString("cls", null);
         name = sp.getString("name", null);
@@ -917,34 +1471,42 @@ public class MainActivity extends Activity {
         }
         if (!subs.isEmpty()) sub = subs.get(0)[0];
 
-        getWindow().setStatusBarColor(c("#0F0C29"));
-        getWindow().setNavigationBarColor(c("#24243E"));
+        getWindow().setStatusBarColor(c(BG1));
+        getWindow().setNavigationBarColor(c(BG3));
+        if (!dark) {
+            int f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            getWindow().getDecorView().setSystemUiVisibility(f);
+        }
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{c("#0F0C29"), c("#302B63"), c("#24243E")}));
+            new int[]{c(BG1), c(BG2), c(BG3)}));
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(20), dp(22), dp(20), dp(10));
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        tvHello = text(greet(), 22, "#FFFFFF", true);
+        tvHello = text(greet(), 22, TX, true);
         titles.addView(tvHello);
-        tvClass = text(cls == null ? "Pick your class" : cls + " \u25BE", 14, "#FF8FC0", true);
+        tvQuote = text(quote(), 12, SUB, false);
+        tvQuote.setTypeface(Typeface.DEFAULT, Typeface.ITALIC);
+        titles.addView(tvQuote, lp(M, W, 0, dp(2), 0, 0));
+        tvClass = text(cls == null ? "Pick your class" : cls + " \u25BE", 14, ACC, true);
         tvClass.setPadding(0, dp(4), 0, dp(4));
         tvClass.setOnClickListener(v -> showClassPicker());
         titles.addView(tvClass);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, W, 1f);
         header.addView(titles, tp);
-        TextView gear = text("\u2699", 26, "#FFFFFF", false);
+        TextView gear = text("\u2699", 26, TX, false);
         gear.setPadding(dp(12), dp(6), dp(12), dp(6));
         gear.setOnClickListener(v -> showSettings());
         header.addView(gear);
-        tvStreak = text("", 16, "#FFFFFF", true);
+        tvStreak = text("", 16, TX, true);
         tvStreak.setPadding(dp(14), dp(8), dp(14), dp(8));
-        tvStreak.setBackground(rounded(c("#26FFFFFF"), 18));
+        tvStreak.setBackground(rounded(c(dark ? "#26FFFFFF" : "#14000000"), 18));
         header.addView(tvStreak);
         root.addView(header, lp(M, W, 0, 0, 0, 0));
 
@@ -953,24 +1515,64 @@ public class MainActivity extends Activity {
 
         LinearLayout nav = new LinearLayout(this);
         nav.setPadding(dp(6), dp(6), dp(6), dp(6));
-        nav.setBackground(rounded(c("#1F1B4D"), 26));
+        nav.setBackground(rounded(c(NAVBG), 26));
         nav.setElevation(dp(10));
-        String[] names = {"\uD83D\uDCDA\nCards", "\uD83C\uDFAF\nQuiz", "\uD83D\uDCDD\nNotes",
-            "\u23F1\nFocus", "\u2705\nTasks"};
+        String[] labels = {"Cards", "Quiz", "Notes", "Focus", "Tasks"};
+        int[] res = {R.drawable.ic_cards, R.drawable.ic_quiz, R.drawable.ic_notes,
+            R.drawable.ic_focus, R.drawable.ic_tasks};
         for (int i = 0; i < 5; i++) {
             final int pos = i;
-            TextView tv = text(names[i], 12, "#9A97C7", true);
+            TextView tv = text(labels[i], 11, OFF, true);
             tv.setGravity(Gravity.CENTER);
             tv.setPadding(0, dp(8), 0, dp(8));
+            Drawable d = getResources().getDrawable(res[i], getTheme()).mutate();
+            d.setBounds(0, 0, dp(24), dp(24));
+            icons[i] = d;
+            tv.setCompoundDrawables(null, d, null, null);
+            tv.setCompoundDrawablePadding(dp(3));
             tv.setOnClickListener(v -> selectTab(pos));
             tabs[i] = tv;
             nav.addView(tv, new LinearLayout.LayoutParams(0, W, 1f));
         }
         root.addView(nav, lp(M, W, dp(12), dp(4), dp(12), dp(12)));
 
-        setContentView(root);
+        final FrameLayout frame = new FrameLayout(this);
+        frame.addView(root, new FrameLayout.LayoutParams(M, M));
+        final LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setClickable(true);
+        splash.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{c(BG1), c(BG2), c(BG3)}));
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_logo);
+        roundView(logo, 28);
+        logo.setScaleX(0.6f);
+        logo.setScaleY(0.6f);
+        logo.animate().scaleX(1f).scaleY(1f).setDuration(700).setInterpolator(new DecelerateInterpolator()).start();
+        splash.addView(logo, lp(dp(120), dp(120), 0, 0, 0, dp(18)));
+        splash.addView(text("Recallo", 34, TX, true));
+        splash.addView(text("Study smarter. Feel better. \u2728", 14, SUB, false), lp(W, W, 0, dp(6), 0, 0));
+        frame.addView(splash, new FrameLayout.LayoutParams(M, M));
+        frame.postDelayed(() -> splash.animate().alpha(0f).setDuration(450)
+            .withEndAction(() -> frame.removeView(splash)).start(), 1500);
+
+        setContentView(frame);
         refreshStreak();
         selectTab(0);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fg = true;
+        if (tab == 3 && tvTimer != null) tvTimer.setText(fmt(leftMs));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        fg = false;
     }
 
     @Override
