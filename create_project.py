@@ -428,7 +428,7 @@ public class MainActivity extends Activity {
             JSONArray a = new JSONArray(sp.getString(key, "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONArray r = a.getJSONArray(i);
-                String[] s = new String[r.length()];
+                String[] s = new String[r.length()]; 
                 for (int j = 0; j < s.length; j++) s[j] = r.getString(j);
                 out.add(s);
             }
