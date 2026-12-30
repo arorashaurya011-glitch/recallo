@@ -552,9 +552,7 @@ public class MainActivity extends Activity {
         ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));
 
         ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0), 14, "#B8B5D9", true));
-    }
-
-    // ---------------- TASKS ----------------
+    }    // ---------------- TASKS ----------------
     void showTasks() {
         LinearLayout ll = page();
         int left = 0;
@@ -635,4 +633,64 @@ public class MainActivity extends Activity {
             t0.add(new String[]{"Review 10 flashcards", "0"});
             t0.add(new String[]{"Do one 25 min focus session", "0"});
             write("t3", t0);
-            sp.edit().putBoolean("se
+            sp.edit().putBoolean("seeded3", true).apply();
+        }
+        cards = read("c3");
+        notes = read("n3");
+        tasks = read("t3");
+
+        getWindow().setStatusBarColor(c("#0F0C29"));
+        getWindow().setNavigationBarColor(c("#24243E"));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{c("#0F0C29"), c("#302B63"), c("#24243E")}));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(20), dp(22), dp(20), dp(10));
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.addView(text("Recallo \u2728", 30, "#FFFFFF", true));
+        titles.addView(text("Study smarter, not longer.", 13, "#B8B5D9", false));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, W, 1f);
+        header.addView(titles, tp);
+        tvStreak = text("", 16, "#FFFFFF", true);
+        tvStreak.setPadding(dp(14), dp(8), dp(14), dp(8));
+        tvStreak.setBackground(rounded(c("#26FFFFFF"), 18));
+        header.addView(tvStreak);
+        root.addView(header, lp(M, W, 0, 0, 0, 0));
+
+        content = new ScrollView(this);
+        root.addView(content, new LinearLayout.LayoutParams(M, 0, 1f));
+
+        LinearLayout nav = new LinearLayout(this);
+        nav.setPadding(dp(6), dp(6), dp(6), dp(6));
+        nav.setBackground(rounded(c("#1F1B4D"), 26));
+        nav.setElevation(dp(10));
+        String[] names = {"\uD83D\uDCDA\nCards", "\uD83C\uDFAF\nQuiz", "\uD83D\uDCDD\nNotes",
+            "\u23F1\nFocus", "\u2705\nTasks"};
+        for (int i = 0; i < 5; i++) {
+            final int pos = i;
+            TextView tv = text(names[i], 12, "#9A97C7", true);
+            tv.setGravity(Gravity.CENTER);
+            tv.setPadding(0, dp(8), 0, dp(8));
+            tv.setOnClickListener(v -> selectTab(pos));
+            tabs[i] = tv;
+            nav.addView(tv, new LinearLayout.LayoutParams(0, W, 1f));
+        }
+        root.addView(nav, lp(M, W, dp(12), dp(4), dp(12), dp(12)));
+
+        setContentView(root);
+        refreshStreak();
+        selectTab(0);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (timer != null) timer.cancel();
+    }
+}
+""")
