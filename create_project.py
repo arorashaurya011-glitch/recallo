@@ -428,7 +428,7 @@ public class MainActivity extends Activity {
             JSONArray a = new JSONArray(sp.getString(key, "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONArray r = a.getJSONArray(i);
-                String[] s = new String[r.length()]; 
+                String[] s = new String[r.length()];
                 for (int j = 0; j < s.length; j++) s[j] = r.getString(j);
                 out.add(s);
             }
@@ -1003,6 +1003,22 @@ public class MainActivity extends Activity {
             ll.addView(b, lp(M, W, 0, 0, 0, dp(10)));
         }
     }
+
+    void setClass(String cl) {
+        cls = cl;
+        sp.edit().putString("cls", cl).apply();
+        subs = new ArrayList<>();
+        for (String s : defaultSubs(cl)) subs.add(new String[]{s});
+        write("s4", subs);
+        sub = subs.get(0)[0];
+        seedFor(cl);
+        tvClass.setText(cl + " \u25BE");
+        review = null;
+        deckDone = false;
+        idx = 0;
+        showAns = false;
+        selectTab(0);
+    }
     // ---------------- CARDS ----------------
     void showCards() {
         LinearLayout ll = page();
@@ -1455,172 +1471,40 @@ public class MainActivity extends Activity {
                 showNotes();
             }).show();
     }
-    // ---------------- FOCUS ----------------
-    String fmt(long ms) {
-        long s = ms / 1000;
-        return String.format(Locale.US, "%02d:%02d", s / 60, s % 60);
-    }
-
-    void startTimer() {
-        if (running) return;
-        if (Build.VERSION.SDK_INT >= 33
-            && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
-        }
-        running = true;
-        lastSlot = (int) ((totalMs - leftMs) / 300000L);
-        setAlarm(leftMs);
-        timer = new CountDownTimer(leftMs, 500) {
-            @Override public void onTick(long ms) {
-                leftMs = ms;
-                if (tvTimer != null) tvTimer.setText(fmt(ms));
-                int slot = (int) ((totalMs - ms) / 300000L);
-                if (slot > lastSlot) {
-                    lastSlot = slot;
-                    if (!fg && screenOn()) {
-                        buzz(MainActivity.this);
-                        notifyUser(MainActivity.this, 2, "Eyes off the phone \uD83D\uDCF5",
-                            "Your focus session is running. Put the phone down and keep going!");
-                    }
-                }
-            }
-            @Override public void onFinish() {
-                running = false;
-                leftMs = totalMs;
-                sp.edit().putInt("sessions", sp.getInt("sessions", 0) + 1).apply();
-                addXp(20);
-                bump();
-                if (tab == 3 && fg) showFocus();
-            }
-        }.start();
-    }
-
-    void pauseTimer() {
-        if (timer != null) timer.cancel();
-        running = false;
-        cancelAlarm();
-    }
-
-    void showFocus() {
-        LinearLayout ll = page();
-        ll.setGravity(Gravity.CENTER_HORIZONTAL);
-        ll.addView(text("Deep focus \uD83E\uDDE0", 22, TX, true));
-        ll.addView(text("Phone down. Brain on. Repeat.", 14, SUB, false), lp(W, W, 0, 0, 0, dp(20)));
-
-        LinearLayout ring = new LinearLayout(this);
-        ring.setGravity(Gravity.CENTER);
-        GradientDrawable og = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{c("#10B981"), c("#065F46")});
-        og.setShape(GradientDrawable.OVAL);
-        ring.setBackground(og);
-        ring.setElevation(dp(12));
-        tvTimer = text(fmt(leftMs), 52, "#FFFFFF", true);
-        ring.addView(tvTimer);
-        ll.addView(ring, lp(dp(250), dp(250), 0, 0, 0, dp(24)));
-
-        LinearLayout presets = new LinearLayout(this);
-        final int[] mins = {15, 25, 50};
-        boolean custom = true;
-        for (int k = 0; k < 3; k++) {
-            final int m = mins[k];
-            boolean on = totalMs == m * 60000L;
-            if (on) custom = false;
-            Button pb = pill(m + " min", on ? "#10B981" : "#4B8B72");
-            pb.setOnClickListener(v -> {
-                pauseTimer();
-                totalMs = m * 60000L;
-                leftMs = totalMs;
-                showFocus();
-            });
-            LinearLayout.LayoutParams p = lp(0, W, dp(4), 0, dp(4), 0);
-            p.weight = 1f;
-            presets.addView(pb, p);
-        }
-        ll.addView(presets, lp(M, W, 0, 0, 0, dp(10)));
-
-        Button cus = pill("Custom time: " + (totalMs / 60000) + " min", custom ? "#10B981" : "#4B8B72");
-        cus.setOnClickListener(v -> {
-            final EditText e = field("Minutes (1 to 300)");
-            e.setInputType(InputType.TYPE_CLASS_NUMBER);
-            new AlertDialog.Builder(this).setTitle("Custom timer").setView(dialogBox(e))
-                .setPositiveButton("Set", (d, x) -> {
-                    try {
-                        int mnt = Integer.parseInt(e.getText().toString().trim());
-                        if (mnt < 1 || mnt > 300) {
-                            Toast.makeText(this, "Pick between 1 and 300", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        pauseTimer();
-                        totalMs = mnt * 60000L;
-                        leftMs = totalMs;
-                        showFocus();
-                    } catch (Exception ex) {
-                        Toast.makeText(this, "Type a number", Toast.LENGTH_SHORT).show();
-                    }
-                }).setNegativeButton("Cancel", null).show();
-        });
-        ll.addView(cus, lp(M, W, 0, 0, 0, dp(16)));
-
-        Button start = pill(running ? "Pause" : "Start focus \uD83D\uDE80", running ? "#E5484D" : "#0B6B4F");
-        start.setOnClickListener(v -> {
-            if (running) pauseTimer(); else startTimer();
-            showFocus();
-        });
-        ll.addView(start, lp(M, dp(58), 0, 0, 0, dp(10)));
-
-        Button reset = pill("Reset", "#4B8B72");
-        reset.setOnClickListener(v -> {
-            pauseTimer();
-            leftMs = totalMs;
-            showFocus();
-        });
-        ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));
-
-        ll.addView(text("Sessions completed: " + sp.getInt("sessions", 0) + "   (+20 XP each)", 14, SUB, true));
-        TextView info = text("You get a buzz and a sound when time is up. If you leave the app and keep using your phone, you get a nudge every 5 minutes.",
-            12, MUTE, false);
-        info.setGravity(Gravity.CENTER);
-        ll.addView(info, lp(M, W, 0, dp(10), 0, 0));
-    }
-
     // ---------------- TASKS ----------------
     void showTasks() {
         LinearLayout ll = page();
-        int left = 0;
-        for (String[] s : tasks) if (s[1].equals("0")) left++;
-        ll.addView(text("Study plan \u26A1", 22, TX, true));
-        ll.addView(text(left + " left   \u2022   tap to tick, press and hold to delete", 13, SUB, false),
-            lp(M, W, 0, 0, 0, dp(12)));
-        if (tasks.isEmpty()) ll.addView(text("Nothing planned. Add a task!", 15, SUB, false));
-        for (int i = 0; i < tasks.size(); i++) {
-            final int pos = i;
-            boolean done = tasks.get(i)[1].equals("1");
-            TextView tv = text((done ? "\u2611   " : "\u2610   ") + tasks.get(i)[0], 17,
-                done ? MUTE : TX, true);
-            if (done) tv.setPaintFlags(tv.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            tv.setPadding(dp(18), dp(16), dp(18), dp(16));
-            tv.setBackground(rounded(c(GLASS), 20));
-            tv.setElevation(dark ? 0 : dp(3));
-            tv.setOnClickListener(v -> {
-                tasks.get(pos)[1] = tasks.get(pos)[1].equals("1") ? "0" : "1";
-                if (tasks.get(pos)[1].equals("1")) {
-                    addXp(3);
-                    bump();
-                }
+        ll.addView(text("Tasks \u2705", 24, TX, true), lp(M, W, 0, 0, 0, dp(14)));
+        if (tasks.isEmpty()) {
+            ll.addView(text("No tasks yet. Add one!", 15, SUB, false), lp(M, W, 0, 0, 0, dp(10)));
+        }
+        for (final String[] t : tasks) {
+            final boolean done = t[1].equals("1");
+            TextView item = text((done ? "\u2611  " : "\u2610  ") + t[0], 17, done ? MUTE : TX, true);
+            if (done) item.setPaintFlags(item.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            item.setPadding(dp(18), dp(16), dp(18), dp(16));
+            item.setBackground(rounded(c(GLASS), 20));
+            item.setElevation(dark ? 0 : dp(3));
+            item.setOnClickListener(v -> {
+                t[1] = done ? "0" : "1";
+                if (!done) addXp(3);
                 write("t4", tasks);
                 showTasks();
             });
-            tv.setOnLongClickListener(v -> {
-                tasks.remove(pos);
-                write("t4", tasks);
-                showTasks();
+            item.setOnLongClickListener(v -> {
+                new AlertDialog.Builder(this).setTitle("Delete this task?")
+                    .setPositiveButton("Delete", (d, x) -> {
+                        tasks.remove(t);
+                        write("t4", tasks);
+                        showTasks();
+                    }).setNegativeButton("Cancel", null).show();
                 return true;
             });
-            ll.addView(tv, lp(M, W, 0, 0, 0, dp(10)));
+            ll.addView(item, lp(M, W, 0, 0, 0, dp(10)));
         }
-        Button add = pill("+ Add task", "#0B6B4F");
+        Button add = pill("+ Add task", "#10B981");
         add.setOnClickListener(v -> {
-            final EditText e = field("e.g. Finish chapter 4");
+            final EditText e = field("What do you need to do?");
             new AlertDialog.Builder(this).setTitle("New task").setView(dialogBox(e))
                 .setPositiveButton("Add", (d, x) -> {
                     String s = e.getText().toString().trim();
@@ -1630,33 +1514,121 @@ public class MainActivity extends Activity {
                     showTasks();
                 }).setNegativeButton("Cancel", null).show();
         });
-        ll.addView(add, lp(M, dp(58), 0, dp(10), 0, 0));
+        ll.addView(add, lp(M, dp(58), 0, dp(6), 0, 0));
+        ll.addView(text("Tap to tick. Long-press to delete.", 12, MUTE, false), lp(M, W, 0, dp(10), 0, 0));
     }
 
-    // ---------------- APP ----------------
+    // ---------------- FOCUS ----------------
+    String fmt(long ms) {
+        long s = ms / 1000;
+        return String.format(Locale.US, "%02d:%02d", s / 60, s % 60);
+    }
+
+    void setDuration(int min) {
+        totalMs = min * 60000L;
+        leftMs = totalMs;
+        lastSlot = 0;
+        showFocus();
+    }
+
+    void startTimer() {
+        if (running) return;
+        running = true;
+        setAlarm(leftMs);
+        timer = new CountDownTimer(leftMs, 1000) {
+            @Override
+            public void onTick(long ms) {
+                leftMs = ms;
+                if (tab == 3 && tvTimer != null) tvTimer.setText(fmt(ms));
+                if (!fg && screenOn()) {
+                    int slot = (int) ((totalMs - ms) / 300000L);
+                    if (slot > lastSlot) {
+                        lastSlot = slot;
+                        buzz(MainActivity.this);
+                        notifyUser(MainActivity.this, 2, "Still on your phone? \uD83D\uDCF5",
+                            "5 minutes passed. Come back to your focus session.");
+                    }
+                }
+            }
+
+            @Override
+            public void onFinish() {
+                running = false;
+                leftMs = totalMs;
+                lastSlot = 0;
+                addXp(20);
+                bump();
+                if (tab == 3) showFocus();
+            }
+        }.start();
+    }
+
+    void pauseTimer() {
+        if (timer != null) timer.cancel();
+        cancelAlarm();
+        running = false;
+    }
+
+    void showFocus() {
+        LinearLayout ll = page();
+        ll.addView(text("Focus \u23F1", 24, TX, true), lp(M, W, 0, 0, 0, dp(14)));
+        if (!running) {
+            LinearLayout row = new LinearLayout(this);
+            int[] opts = {15, 25, 45};
+            for (final int m : opts) {
+                boolean on = totalMs == m * 60000L;
+                TextView chip = text(m + " min", 15, on ? "#FFFFFF" : SUB, true);
+                chip.setPadding(dp(18), dp(10), dp(18), dp(10));
+                chip.setBackground(on ? grad("#10B981", "#065F46", 20) : rounded(c(CHIP), 20));
+                chip.setOnClickListener(v -> setDuration(m));
+                row.addView(chip, lp(W, W, 0, 0, dp(8), 0));
+            }
+            ll.addView(row, lp(M, W, 0, 0, 0, dp(18)));
+        }
+        LinearLayout big = new LinearLayout(this);
+        big.setGravity(Gravity.CENTER);
+        big.setPadding(dp(20), dp(40), dp(20), dp(40));
+        big.setBackground(grad("#10B981", "#065F46", 30));
+        big.setElevation(dp(10));
+        tvTimer = text(fmt(leftMs), 56, "#FFFFFF", true);
+        big.addView(tvTimer);
+        ll.addView(big, lp(M, W, 0, 0, 0, dp(18)));
+
+        Button go = pill(running ? "Pause" : "Start focus", running ? "#E5484D" : "#10B981");
+        go.setOnClickListener(v -> {
+            if (running) pauseTimer(); else startTimer();
+            showFocus();
+        });
+        ll.addView(go, lp(M, dp(58), 0, 0, 0, dp(10)));
+
+        Button reset = pill("Reset", "#4B8B72");
+        reset.setOnClickListener(v -> {
+            pauseTimer();
+            leftMs = totalMs;
+            lastSlot = 0;
+            showFocus();
+        });
+        ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));
+
+        ll.addView(text("If you use your phone for 5 minutes during a session, Recallo nudges you back. You get 20 XP when a session ends.",
+            13, SUB, false));
+    }
+
+    // ---------------- NAVIGATION ----------------
     void selectTab(int t) {
-        tvTimer = null;
+        tab = t;
         animateNext = true;
-        tvHello.setText(greet());
+        for (int i = 0; i < 5; i++) {
+            boolean on = i == t;
+            tabs[i].setTextColor(c(on ? ACC : OFF));
+            icons[i].mutate().setTint(c(on ? ACC : OFF));
+        }
         if (name == null) {
             showNamePage();
             return;
         }
-        if (cls == null) {
-            showClassPicker();
-            return;
-        }
-        tab = t;
         ensureSub();
-        for (int i = 0; i < 5; i++) {
-            boolean on = i == t;
-            int col = c(on ? ACC : OFF);
-            tabs[i].setTextColor(col);
-            icons[i].setTint(col);
-            tabs[i].setCompoundDrawables(null, icons[i], null, null);
-            tabs[i].setBackground(on ? rounded(c(dark ? "#222EE59D" : "#1A10B981"), 18) : null);
-        }
-        if (t == 0) { animMode = 0; showCards(); }
+        if (t == 0) showCards();
         else if (t == 1) showProgress();
         else if (t == 2) showNotes();
         else if (t == 3) showFocus();
@@ -1666,116 +1638,108 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        initTheme();
         sp = getSharedPreferences("recallo", MODE_PRIVATE);
-        cls = sp.getString("cls", null);
-        name = sp.getString("name", null);
+        initTheme();
         cards = read("c8");
         notes = read("n4");
         tasks = read("t4");
         subs = read("s4");
-        if (cls != null && subs.isEmpty()) {
-            for (String s : defaultSubs(cls)) subs.add(new String[]{s});
-            write("s4", subs);
-        }
-        if (cls != null) seedFor(cls);
-        if (!subs.isEmpty()) sub = subs.get(0)[0];
+        cls = sp.getString("cls", null);
+        name = sp.getString("name", null);
 
-        getWindow().setStatusBarColor(c(BG1));
-        getWindow().setNavigationBarColor(c(BG3));
-        if (!dark) {
-            int f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            getWindow().getDecorView().setSystemUiVisibility(f);
+        if (Build.VERSION.SDK_INT >= 33
+            && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
         }
 
+        final FrameLayout frame = new FrameLayout(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{c(BG1), c(BG2), c(BG3)}));
+        root.setFitsSystemWindows(true);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{c(BG1), c(BG2), c(BG3)});
+        root.setBackground(bg);
 
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(20), dp(22), dp(20), dp(10));
-        LinearLayout titles = new LinearLayout(this);
-        titles.setOrientation(LinearLayout.VERTICAL);
-        tvHello = text(greet(), 22, TX, true);
-        titles.addView(tvHello);
-        tvQuote = text(quote(), 12, SUB, false);
-        tvQuote.setTypeface(Typeface.DEFAULT, Typeface.ITALIC);
-        titles.addView(tvQuote, lp(M, W, 0, dp(2), 0, 0));
-        tvClass = text(cls == null ? "Pick your class" : cls + " \u25BE", 14, ACC, true);
-        tvClass.setPadding(0, dp(4), 0, dp(4));
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setPadding(dp(20), dp(12), dp(20), dp(8));
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        tvHello = text(greet(), 20, TX, true);
+        tvHello.setOnClickListener(v -> showSettings());
+        top.addView(tvHello, new LinearLayout.LayoutParams(0, W, 1f));
+        tvStreak = text("", 14, ACC, true);
+        top.addView(tvStreak);
+        head.addView(top);
+        tvClass = text((cls == null ? "Choose class" : cls) + " \u25BE", 14, SUB, true);
         tvClass.setOnClickListener(v -> showClassPicker());
-        titles.addView(tvClass);
-        header.addView(titles, new LinearLayout.LayoutParams(0, W, 1f));
-        TextView gear = text("\u2699", 26, TX, false);
-        gear.setPadding(dp(10), dp(6), dp(10), dp(6));
-        gear.setOnClickListener(v -> showSettings());
-        header.addView(gear);
-        tvStreak = text("", 14, TX, true);
-        tvStreak.setPadding(dp(12), dp(8), dp(12), dp(8));
-        tvStreak.setBackground(rounded(c(dark ? "#1A2A20" : "#E3F5EB"), 18));
-        header.addView(tvStreak);
-        root.addView(header, lp(M, W, 0, 0, 0, 0));
+        head.addView(tvClass, lp(W, W, 0, dp(4), 0, 0));
+        tvQuote = text(quote(), 13, SUB, false);
+        tvQuote.setTypeface(Typeface.DEFAULT, Typeface.ITALIC);
+        head.addView(tvQuote, lp(M, W, 0, dp(6), 0, 0));
+        root.addView(head);
 
         content = new ScrollView(this);
+        content.setFillViewport(true);
         root.addView(content, new LinearLayout.LayoutParams(M, 0, 1f));
 
         LinearLayout nav = new LinearLayout(this);
-        nav.setPadding(dp(6), dp(6), dp(6), dp(6));
-        nav.setBackground(rounded(c(NAVBG), 26));
-        nav.setElevation(dp(10));
-        String[] labels = {"Cards", "Progress", "Notes", "Focus", "Tasks"};
-        int[] res = {R.drawable.ic_cards, R.drawable.ic_progress, R.drawable.ic_notes,
+        nav.setBackgroundColor(c(NAVBG));
+        nav.setElevation(dp(12));
+        String[] names = {"Cards", "Progress", "Notes", "Focus", "Tasks"};
+        int[] ids = {R.drawable.ic_cards, R.drawable.ic_progress, R.drawable.ic_notes,
             R.drawable.ic_focus, R.drawable.ic_tasks};
         for (int i = 0; i < 5; i++) {
-            final int pos = i;
-            TextView tv = text(labels[i], 11, OFF, true);
+            final int k = i;
+            TextView tv = text(names[i], 11, OFF, true);
             tv.setGravity(Gravity.CENTER);
-            tv.setPadding(0, dp(8), 0, dp(8));
-            Drawable d = getResources().getDrawable(res[i], getTheme()).mutate();
-            d.setBounds(0, 0, dp(24), dp(24));
-            icons[i] = d;
-            tv.setCompoundDrawables(null, d, null, null);
-            tv.setCompoundDrawablePadding(dp(3));
-            tv.setOnClickListener(v -> selectTab(pos));
+            tv.setPadding(0, dp(10), 0, dp(10));
+            icons[i] = getResources().getDrawable(ids[i], null);
+            icons[i].setBounds(0, 0, dp(24), dp(24));
+            tv.setCompoundDrawables(null, icons[i], null, null);
+            tv.setCompoundDrawablePadding(dp(2));
+            tv.setOnClickListener(v -> selectTab(k));
             tabs[i] = tv;
             nav.addView(tv, new LinearLayout.LayoutParams(0, W, 1f));
         }
-        root.addView(nav, lp(M, W, dp(12), dp(4), dp(12), dp(12)));
-
-        final FrameLayout frame = new FrameLayout(this);
+        root.addView(nav, new LinearLayout.LayoutParams(M, W));
         frame.addView(root, new FrameLayout.LayoutParams(M, M));
+
         final LinearLayout splash = new LinearLayout(this);
         splash.setOrientation(LinearLayout.VERTICAL);
         splash.setGravity(Gravity.CENTER);
-        splash.setClickable(true);
-        splash.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{c(BG1), c(BG2), c(BG3)}));
+        splash.setBackgroundColor(Color.WHITE);
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_logo);
-        roundView(logo, 28);
-        logo.setScaleX(0.6f);
-        logo.setScaleY(0.6f);
-        logo.animate().scaleX(1f).scaleY(1f).setDuration(700).setInterpolator(new DecelerateInterpolator()).start();
-        splash.addView(logo, lp(dp(120), dp(120), 0, 0, 0, dp(18)));
-        splash.addView(text("Recallo", 34, TX, true));
-        splash.addView(text("Study smarter. Feel better. \u2728", 14, SUB, false), lp(W, W, 0, dp(6), 0, 0));
+        splash.addView(logo, new LinearLayout.LayoutParams(dp(160), dp(160)));
+        TextView sn = text("Recallo", 32, "#065F46", true);
+        splash.addView(sn, lp(W, W, 0, dp(8), 0, 0));
+        splash.addView(text("Study smarter. Remember more.", 14, "#5B7266", false), lp(W, W, 0, dp(4), 0, 0));
         frame.addView(splash, new FrameLayout.LayoutParams(M, M));
-        frame.postDelayed(() -> splash.animate().alpha(0f).setDuration(450)
-            .withEndAction(() -> frame.removeView(splash)).start(), 1500);
-
         setContentView(frame);
+
+        splash.animate().alpha(0f).setStartDelay(1100).setDuration(500)
+            .withEndAction(() -> frame.removeView(splash)).start();
+
         refreshStreak();
-        selectTab(0);
+        if (cls == null) {
+            showClassPicker();
+        } else {
+            if (subs.isEmpty()) {
+                for (String s : defaultSubs(cls)) subs.add(new String[]{s});
+                write("s4", subs);
+            }
+            sub = subs.get(0)[0];
+            seedFor(cls);
+            selectTab(0);
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         fg = true;
-        if (tab == 3 && tvTimer != null) tvTimer.setText(fmt(leftMs));
+        refreshStreak();
     }
 
     @Override
@@ -1788,23 +1752,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         if (timer != null) timer.cancel();
-    
-    void setClass(String cl) {
-        cls = cl;
-        sp.edit().putString("cls", cl).apply();
-        subs = new ArrayList<>();
-        for (String s : defaultSubs(cl)) subs.add(new String[]{s});
-        write("s4", subs);
-        sub = subs.get(0)[0];
-        seedFor(cl);
-        tvClass.setText(cl + " \u25BE");
-        review = null;
-        deckDone = false;
-        idx = 0;
-        showAns = false;
-        selectTab(0);
     }
 }
 """)
-
-    
