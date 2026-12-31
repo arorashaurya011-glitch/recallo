@@ -2017,4 +2017,54 @@ for path in [J] + glob.glob("app/src/main/res/**/*.xml", recursive=True):
     for old, new in COLORS.items():
         text = text.replace(old, new)
     open(path, "w", encoding="utf-8").write(text)
-print("Upgrade applied")
+print("Upgrade applied")# Run after create_project.py and the upgrade.
+J = "app/src/main/java/com/recallo/app/MainActivity.java"
+
+def fix(old, new):
+    text = open(J, encoding="utf-8").read()
+    if text.count(old) != 1:
+        raise SystemExit("Could not apply focus update at: " + old)
+    open(J, "w", encoding="utf-8").write(text.replace(old, new))
+
+# 1. Choose any focus time from 1 to 180 minutes
+fix("ll.addView(row, lp(M, W, 0, 0, 0, dp(18)));", r'''ll.addView(row, lp(M, W, 0, 0, 0, dp(18)));
+            Button own = pill("\u270F Set my own time", "#3A3A48");
+            own.setOnClickListener(v -> {
+                final EditText e = field("Minutes (1 to 180)");
+                e.setInputType(InputType.TYPE_CLASS_NUMBER);
+                new AlertDialog.Builder(this).setTitle("Focus time").setView(dialogBox(e))
+                    .setPositiveButton("Set", (d, x) -> {
+                        int min = 0;
+                        try { min = Integer.parseInt(e.getText().toString().trim()); }
+                        catch (Exception ex) { }
+                        if (min < 1 || min > 180) {
+                            Toast.makeText(this, "Enter 1 to 180", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        pauseTimer();
+                        setDuration(min);
+                    }).setNegativeButton("Cancel", null).show();
+            });
+            ll.addView(own, lp(M, dp(58), 0, 0, 0, dp(14)));''')
+
+# 2. A message every 2 minutes while you use other apps during focus
+fix("int lastSlot = 0;", "int lastSlot = 0;\n    int awaySec = 0;")
+fix("if (!fg && screenOn()) {", r'''if (fg) awaySec = 0;
+                else if (screenOn() && ++awaySec % 120 == 0) {
+                    buzz(MainActivity.this);
+                    notifyUser(MainActivity.this, 2, "Still on your phone? \uD83D\uDCF5",
+                        (awaySec / 60) + " minutes away. Come back to your focus session.");
+                }
+                if (false) {''')
+fix("for 5 minutes during", "for 2 minutes during")
+
+# 3. Quiz: 5 questions, starting with ones that were not in the last quiz
+fix("Math.min(10, q.size())", "Math.min(5, q.size())")
+fix("quizStep(q, 0, 0);", r'''final java.util.Set<String> last = sp.getStringSet("lq_" + sub, new java.util.HashSet<String>());
+        Collections.sort(q, (a, b) -> Boolean.compare(last.contains(a[1]), last.contains(b[1])));
+        java.util.HashSet<String> now = new java.util.HashSet<>();
+        for (int k = 0; k < Math.min(5, q.size()); k++) now.add(q.get(k)[1]);
+        sp.edit().putStringSet("lq_" + sub, now).apply();
+        quizStep(q, 0, 0);''')
+print("Focus update applied")
+
