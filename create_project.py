@@ -2068,3 +2068,940 @@ fix("quizStep(q, 0, 0);", r'''final java.util.Set<String> last = sp.getStringSet
         quizStep(q, 0, 0);''')
 print("Focus update applied")
 
+# ===== STEP 2 PATCH =====
+import re
+_p = "app/src/main/java/com/recallo/app/MainActivity.java"
+_r = "app/src/main/java/com/recallo/app/FocusReceiver.java"
+_t = open(_p).read()
+
+def _sub(pat, new, s, label):
+    s2, n = re.subn(pat, lambda m: new, s, count=1, flags=re.S)
+    if n == 0:
+        print("PATCH2 WARNING:", label)
+    return s2
+
+def _rep(old, new, s, label):
+    if old in s:
+        return s.replace(old, new, 1)
+    print("PATCH2 WARNING:", label)
+    return s
+
+w("app/src/main/res/drawable/ic_fire.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#F59E0B" android:pathData="M12,1.5 C12.8,5 17.5,8 17.5,13.5 C17.5,18 15,21.5 12,21.5 C9,21.5 6.5,18 6.5,13.5 C6.5,11 7.6,9.2 9,8 C9.2,9.8 10,10.8 11,11 C10.8,7.5 11,4 12,1.5 Z" />
+    <path android:fillColor="#FDE68A" android:pathData="M12,21.5 C10.2,21.5 9,19.6 9,17.5 C9,15.5 10.5,14 12,12.5 C13.5,14 15,15.5 15,17.5 C15,19.6 13.8,21.5 12,21.5 Z" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_bolt.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FACC15" android:pathData="M13,2 L5,13.5 L11,13.5 L10,22 L19,10 L13,10 Z" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_check_on.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#38BDF8" android:pathData="M12,2 C6.48,2 2,6.48 2,12 C2,17.52 6.48,22 12,22 C17.52,22 22,17.52 22,12 C22,6.48 17.52,2 12,2 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7,12.5 L10.5,16 L17,9" />
+</vector>
+""")
+
+w("app/src/main/res/drawable/ic_check_off.xml", """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#6F82B0" android:strokeWidth="2" android:pathData="M12,2 C6.48,2 2,6.48 2,12 C2,17.52 6.48,22 12,22 C17.52,22 22,17.52 22,12 C22,6.48 17.52,2 12,2 Z" />
+</vector>
+""")
+
+_buzz = r'''    static void buzz(Context ctx) {
+        try {
+            Vibrator v = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            long[] p = {0, 600, 250, 600, 250, 1000};
+            android.media.AudioAttributes aa = new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(p, -1), aa);
+            else v.vibrate(p, -1);
+        } catch (Exception e) { }
+    }
+'''
+_t = _sub(r"    static void buzz\(Context ctx\) \{.*?\n    \}\n", _buzz, _t, "buzz")
+
+_notify = r'''    static void notifyUser(Context ctx, int id, String title, String msg) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            Notification.Builder nb;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("recallo2", "Recallo alerts",
+                    NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                nm.createNotificationChannel(ch);
+                nb = new Notification.Builder(ctx, "recallo2");
+            } else {
+                nb = new Notification.Builder(ctx);
+            }
+            Intent open = new Intent(ctx, MainActivity.class);
+            PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            nb.setSmallIcon(R.drawable.ic_cards).setContentTitle(title).setContentText(msg)
+                .setPriority(Notification.PRIORITY_HIGH).setAutoCancel(true).setContentIntent(pi);
+            nm.notify(id, nb.build());
+        } catch (Exception e) { }
+    }
+'''
+_t = _sub(r"    static void notifyUser\(Context ctx, int id, String title, String msg\) \{.*?\n    \}\n", _notify, _t, "notifyUser")
+
+_fmt = r'''    String fmt(long ms) {
+        long s = ms / 1000;
+        if (s >= 3600) return String.format(Locale.US, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60);
+        return String.format(Locale.US, "%02d:%02d", s / 60, s % 60);
+    }
+
+    long num(EditText e) {
+        try {
+            return Long.parseLong(e.getText().toString().trim());
+        } catch (Exception ex) {
+            return 0;
+        }
+    }
+
+    void setDurationMs(long ms) {
+        totalMs = ms;
+        leftMs = ms;
+        lastSlot = 0;
+        showFocus();
+    }
+
+    void askNotifPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+            && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+    }
+'''
+_t = _sub(r"    String fmt\(long ms\) \{.*?\n    \}\n", _fmt, _t, "fmt")
+
+_t = _rep("    void startTimer() {\n        if (running) return;\n",
+          "    void startTimer() {\n        if (running) return;\n        askNotifPermission();\n", _t, "startTimer")
+
+_t = re.sub(r'            TextView custom = text\("Custom".*?            row\.addView\(custom\);\n', "", _t, flags=re.S)
+
+_chip = r'''            TextView custom = text("Custom", 14, SUB, true);
+            custom.setPadding(dp(14), dp(10), dp(14), dp(10));
+            custom.setBackground(rounded(c(CHIP), 20));
+            custom.setOnClickListener(v -> {
+                final EditText eh = field("Hours");
+                final EditText em = field("Minutes");
+                final EditText es = field("Seconds");
+                eh.setInputType(InputType.TYPE_CLASS_NUMBER);
+                em.setInputType(InputType.TYPE_CLASS_NUMBER);
+                es.setInputType(InputType.TYPE_CLASS_NUMBER);
+                new AlertDialog.Builder(this).setTitle("Custom focus time")
+                    .setView(dialogBox(eh, em, es))
+                    .setPositiveButton("Set", (d, x) -> {
+                        long total = num(eh) * 3600 + num(em) * 60 + num(es);
+                        if (total >= 5 && total <= 12 * 3600) setDurationMs(total * 1000L);
+                        else Toast.makeText(this, "Pick between 5 seconds and 12 hours", Toast.LENGTH_SHORT).show();
+                    }).setNegativeButton("Cancel", null).show();
+            });
+            row.addView(custom);
+'''
+_t = _rep("            ll.addView(row, lp(M, W, 0, 0, 0, dp(18)));\n",
+          _chip + "            ll.addView(row, lp(M, W, 0, 0, 0, dp(18)));\n", _t, "custom chip")
+
+_test = r'''        ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(10)));
+        Button test = pill("Test buzz + alert", "#2563EB");
+        test.setOnClickListener(v -> {
+            askNotifPermission();
+            buzz(this);
+            notifyUser(this, 3, "Recallo test", "If you can see this, alerts work.");
+        });
+        ll.addView(test, lp(M, dp(58), 0, 0, 0, dp(14)));
+'''
+_t = _rep("        ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(14)));\n", _test, _t, "test button")
+
+_t = _rep("    int lastSlot = 0;\n", "    int lastSlot = 0;\n    String noteQ = \"\";\n", _t, "noteQ field")
+
+_search = r'''        ll.addView(text("Notes \u2022 " + sub, 22, TX, true), lp(M, W, 0, 0, 0, dp(12)));
+        final EditText sq = field("Search all notes...");
+        sq.setText(noteQ);
+        sq.setSingleLine(true);
+        sq.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        sq.setTextColor(c(TX));
+        sq.setHintTextColor(c(MUTE));
+        sq.setPadding(dp(18), dp(12), dp(18), dp(12));
+        sq.setBackground(rounded(c(CHIP), 26));
+        sq.setOnEditorActionListener((tv, actionId, ev) -> {
+            noteQ = sq.getText().toString().trim();
+            showNotes();
+            return true;
+        });
+        ll.addView(sq, lp(M, W, 0, 0, 0, dp(12)));
+        if (!noteQ.isEmpty()) {
+            TextView clr = text("Showing results for \"" + noteQ + "\"   \u2715 Clear", 13, ACC, true);
+            clr.setOnClickListener(v -> {
+                noteQ = "";
+                showNotes();
+            });
+            ll.addView(clr, lp(M, W, 0, 0, 0, dp(12)));
+        }
+'''
+_t = _rep(r'''        ll.addView(text("Notes \u2022 " + sub, 22, TX, true), lp(M, W, 0, 0, 0, dp(12)));
+''', _search, _t, "notes search bar")
+
+_filter = r'''            if (noteQ.isEmpty()) {
+                if (!n[0].equals(sub)) continue;
+            } else {
+                String hay = (n[1] + " " + n[2] + " " + n[0]).toLowerCase();
+                if (!hay.contains(noteQ.toLowerCase())) continue;
+            }
+'''
+_t = _rep("            if (!n[0].equals(sub)) continue;\n", _filter, _t, "notes filter")
+
+_streak = r'''    void refreshStreak() {
+        if (tvStreak == null) return;
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        sb.append(" ");
+        Drawable f = getResources().getDrawable(R.drawable.ic_fire, null);
+        f.setBounds(0, 0, dp(18), dp(18));
+        sb.setSpan(new android.text.style.ImageSpan(f, android.text.style.ImageSpan.ALIGN_BOTTOM), 0, 1, 0);
+        sb.append(" " + sp.getInt("streak8", 0) + "   ");
+        int q = sb.length();
+        sb.append(" ");
+        Drawable bo = getResources().getDrawable(R.drawable.ic_bolt, null);
+        bo.setBounds(0, 0, dp(18), dp(18));
+        sb.setSpan(new android.text.style.ImageSpan(bo, android.text.style.ImageSpan.ALIGN_BOTTOM), q, q + 1, 0);
+        sb.append(" " + sp.getInt("xp8", 0));
+        tvStreak.setText(sb);
+    }
+'''
+_t = _sub(r"    void refreshStreak\(\) \{.*?\n    \}\n", _streak, _t, "refreshStreak")
+
+_t = _rep(r'''(done ? "\u2611  " : "\u2610  ") + t[0]''', "t[0]", _t, "task text")
+_t = _rep("if (done) item.setPaintFlags(item.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);",
+          "if (done) item.setPaintFlags(item.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);\n"
+          "            item.setGravity(Gravity.CENTER_VERTICAL);\n"
+          "            item.setCompoundDrawablesWithIntrinsicBounds(done ? R.drawable.ic_check_on : R.drawable.ic_check_off, 0, 0, 0);\n"
+          "            item.setCompoundDrawablePadding(dp(14));", _t, "task icon")
+
+_name = r'''    void showNamePage() {
+        LinearLayout ll = page();
+        ll.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView lg = new ImageView(this);
+        lg.setImageResource(R.drawable.ic_logo);
+        roundView(lg, 28);
+        lg.setElevation(dp(10));
+        ll.addView(lg, lp(dp(96), dp(96), 0, dp(24), 0, dp(20)));
+        TextView h = text(name == null ? "Welcome to Recallo" : "Change your name", 28, TX, true);
+        h.setGravity(Gravity.CENTER);
+        ll.addView(h, lp(M, W, 0, 0, 0, 0));
+        TextView sub2 = text("Let's make studying feel easy. What should we call you?", 15, SUB, false);
+        sub2.setGravity(Gravity.CENTER);
+        ll.addView(sub2, lp(M, W, dp(8), dp(8), dp(8), dp(24)));
+        final EditText e = field("Your first name");
+        e.setTextColor(c(TX));
+        e.setHintTextColor(c(MUTE));
+        e.setTextSize(20);
+        e.setGravity(Gravity.CENTER);
+        e.setSingleLine(true);
+        e.setBackground(rounded(c(GLASS), 26));
+        e.setPadding(dp(20), dp(16), dp(20), dp(16));
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        if (name != null) e.setText(name);
+        ll.addView(e, lp(M, W, 0, 0, 0, dp(22)));
+        Button go = pill(name == null ? "Continue" : "Save name", "#10B981");
+        go.setOnClickListener(v -> {
+            String n = e.getText().toString().trim();
+            if (n.isEmpty()) {
+                Toast.makeText(this, "Type your name", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            name = n;
+            sp.edit().putString("name", n).apply();
+            tvHello.setText(greet());
+            selectTab(tab);
+        });
+        ll.addView(go, lp(M, dp(58), 0, 0, 0, 0));
+    }
+'''
+_t = _sub(r"    void showNamePage\(\) \{.*?\n    \}\n", _name, _t, "showNamePage")
+
+_cls = r'''    void showClassPicker() {
+        animateNext = true;
+        LinearLayout ll = page();
+        ll.addView(text("Pick your class", 28, TX, true));
+        ll.addView(text("We'll load subjects and cards made for you.", 15, SUB, false),
+            lp(M, W, 0, dp(6), 0, dp(20)));
+        String[] desc = {"Maths, Science, English, Social, Hindi", "Board-exam focused cards",
+            "Physics, Chemistry, Maths, Biology", "Accounts, Business, Economics",
+            "Maths, coding, economics, writing"};
+        for (int i = 0; i < CLASSES.length; i++) {
+            final String cl = CLASSES[i];
+            LinearLayout cv = new LinearLayout(this);
+            cv.setOrientation(LinearLayout.VERTICAL);
+            cv.setPadding(dp(20), dp(16), dp(20), dp(16));
+            cv.setBackground(rounded(c(GLASS), 22));
+            cv.setElevation(dark ? 0 : dp(3));
+            cv.addView(text(cl, 18, TX, true));
+            cv.addView(text(desc[i], 13, SUB, false), lp(M, W, 0, dp(2), 0, 0));
+            cv.setOnClickListener(v -> setClass(cl));
+            cv.setAlpha(0f);
+            cv.setTranslationY(dp(30));
+            cv.animate().alpha(1f).translationY(0f).setStartDelay(80L * i).setDuration(380).start();
+            ll.addView(cv, lp(M, W, 0, 0, 0, dp(12)));
+        }
+    }
+'''
+_t = _sub(r"    void showClassPicker\(\) \{.*?\n    \}\n", _cls, _t, "showClassPicker")
+
+if "h < 5" not in _t:
+    _t = _rep("String g = h < 12 ?", 'String g = h < 5 ? "Good night" : h < 12 ?', _t, "greeting")
+
+_emoji = [r"\uD83D\uDD25", r"\u26A1", r"\uD83D\uDC4B", r"\u2728", r"\u2699", r"\uD83C\uDF89",
+          r"\uD83D\uDD01", r"\uD83D\uDCC8", r"\uD83C\uDFAF", r"\uD83D\uDCF7", r"\u2705",
+          r"\u23F1", r"\uD83D\uDCF5", r"\u2713"]
+for _e in _emoji:
+    _t = _t.replace(_e + " ", "").replace(" " + _e, "").replace(_e, "")
+
+open(_p, "w").write(_t)
+
+_rc = open(_r).read()
+for _e in _emoji:
+    _rc = _rc.replace(" " + _e, "").replace(_e, "")
+open(_r, "w").write(_rc)
+
+# ===== STEP 3 PATCH: quiz + progress =====
+import re
+_p3 = "app/src/main/java/com/recallo/app/MainActivity.java"
+_u = open(_p3).read()
+
+def _sub3(pat, new, s, label):
+    s2, n = re.subn(pat, lambda m: new, s, count=1, flags=re.S)
+    if n == 0:
+        print("PATCH3 WARNING:", label)
+    return s2
+
+def _rep3(old, new, s, label):
+    if old in s:
+        return s.replace(old, new, 1)
+    print("PATCH3 WARNING:", label)
+    return s
+
+_u = _rep3("    int lastSlot = 0;\n",
+           "    int lastSlot = 0;\n"
+           "    List<String[]> quizQs = new ArrayList<>();\n"
+           "    List<String[]> quizWrong = new ArrayList<>();\n"
+           "    int qi = 0, qScore = 0;\n", _u, "quiz fields")
+
+_u = _rep3("        ll.addView(add, lp(M, dp(58), 0, dp(16), 0, 0));\n",
+           "        ll.addView(add, lp(M, dp(58), 0, dp(16), 0, 0));\n"
+           "        Button quizBtn = pill(\"Test yourself\", \"#2563EB\");\n"
+           "        quizBtn.setOnClickListener(v -> startQuiz());\n"
+           "        ll.addView(quizBtn, lp(M, dp(58), 0, dp(12), 0, 0));\n", _u, "quiz button")
+
+_progress = r'''    void showProgress() {
+        LinearLayout ll = page();
+        ll.addView(text("Your progress", 26, TX, true), lp(M, W, 0, 0, 0, dp(4)));
+        ll.addView(text("Last 7 days", 13, SUB, false), lp(M, W, 0, 0, 0, dp(14)));
+        long d = day();
+        String[] dn = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+        int sumR = 0, sumA = 0;
+        int[] val = new int[7];
+        String[] lab = new String[7];
+        for (int i = 6; i >= 0; i--) {
+            int r = countOn("r_", d - i);
+            int a = countOn("a_", d - i);
+            val[6 - i] = r;
+            sumR += r;
+            sumA += a;
+            Calendar cal = Calendar.getInstance();
+            cal.add(Calendar.DAY_OF_YEAR, -i);
+            lab[6 - i] = dn[cal.get(Calendar.DAY_OF_WEEK) - 1];
+        }
+        int acc = sumA == 0 ? 0 : sumR * 100 / sumA;
+        int xp = sp.getInt("xp8", 0);
+        int streak = sp.getInt("streak8", 0);
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        hero.setPadding(dp(18), dp(18), dp(18), dp(18));
+        hero.setBackground(grad("#10B981", "#065F46", 28));
+        hero.setElevation(dp(8));
+        hero.addView(new RingView(this, acc, "accuracy"), new LinearLayout.LayoutParams(dp(130), dp(130)));
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setPadding(dp(18), 0, 0, 0);
+        right.addView(text("Reviewed", 12, "#BFD7FF", true));
+        right.addView(text(sumA + " cards", 18, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(8)));
+        right.addView(text("Correct", 12, "#BFD7FF", true));
+        right.addView(text(sumR + " answers", 18, "#FFFFFF", true), lp(M, W, 0, 0, 0, dp(8)));
+        right.addView(text("Streak", 12, "#BFD7FF", true));
+        right.addView(text(streak + " days", 18, "#FFFFFF", true));
+        hero.addView(right, new LinearLayout.LayoutParams(0, W, 1f));
+        ll.addView(hero, lp(M, W, 0, 0, 0, dp(14)));
+
+        LinearLayout chartCard = new LinearLayout(this);
+        chartCard.setOrientation(LinearLayout.VERTICAL);
+        chartCard.setPadding(dp(18), dp(16), dp(18), dp(10));
+        chartCard.setBackground(rounded(c(GLASS), 24));
+        chartCard.setElevation(dark ? 0 : dp(3));
+        chartCard.addView(text("Correct answers per day", 15, TX, true), lp(M, W, 0, 0, 0, dp(6)));
+        chartCard.addView(new BarChart(this, val, lab), new LinearLayout.LayoutParams(M, dp(170)));
+        ll.addView(chartCard, lp(M, W, 0, 0, 0, dp(14)));
+
+        LinearLayout lv = new LinearLayout(this);
+        lv.setOrientation(LinearLayout.VERTICAL);
+        lv.setPadding(dp(18), dp(16), dp(18), dp(16));
+        lv.setBackground(rounded(c(GLASS), 24));
+        lv.setElevation(dark ? 0 : dp(3));
+        lv.addView(text("Level " + (xp / 100 + 1) + "   |   " + xp + " XP", 16, TX, true));
+        lv.addView(progBar(xp % 100, "#10B981", dark ? "#1A2A20" : "#D5EDE0"), lp(M, dp(10), 0, dp(10), 0, dp(6)));
+        lv.addView(text((100 - xp % 100) + " XP to next level", 12, SUB, false));
+        ll.addView(lv, lp(M, W, 0, 0, 0, dp(14)));
+
+        int todayN = countOn("a_", d);
+        LinearLayout goal = new LinearLayout(this);
+        goal.setOrientation(LinearLayout.VERTICAL);
+        goal.setPadding(dp(18), dp(16), dp(18), dp(16));
+        goal.setBackground(rounded(c(GLASS), 24));
+        goal.setElevation(dark ? 0 : dp(3));
+        goal.addView(text("Daily goal   " + Math.min(todayN, DAILY_GOAL) + " / " + DAILY_GOAL + " cards", 16, TX, true));
+        goal.addView(progBar(Math.min(100, todayN * 100 / DAILY_GOAL), "#10B981", dark ? "#1A2A20" : "#D5EDE0"),
+            lp(M, dp(10), 0, dp(10), 0, 0));
+        ll.addView(goal, lp(M, W, 0, 0, 0, dp(14)));
+
+        int worst = 101;
+        String worstName = null;
+        ll.addView(text("Subject mastery", 18, TX, true), lp(M, W, 0, dp(4), 0, dp(10)));
+        for (String[] s : subs) {
+            int sa = sp.getInt("sa_" + s[0], 0);
+            int sr = sp.getInt("sr_" + s[0], 0);
+            int p = sa == 0 ? 0 : sr * 100 / sa;
+            String st, col;
+            if (sa == 0) { st = "No data yet"; col = MUTE; }
+            else if (p >= 80) { st = "Strong"; col = "#22C55E"; }
+            else if (p >= 50) { st = "Improving"; col = "#F59E0B"; }
+            else { st = "Fading"; col = "#F43F5E"; }
+            if (sa > 0 && p < worst) { worst = p; worstName = s[0]; }
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setPadding(dp(18), dp(14), dp(18), dp(14));
+            item.setBackground(rounded(c(GLASS), 20));
+            item.setElevation(dark ? 0 : dp(3));
+            LinearLayout top = new LinearLayout(this);
+            top.addView(text(s[0], 16, TX, true), new LinearLayout.LayoutParams(0, W, 1f));
+            top.addView(text(sa == 0 ? st : p + "%  " + st, 13, col, true));
+            item.addView(top);
+            item.addView(progBar(p, col, dark ? "#1A2A20" : "#D5EDE0"), lp(M, dp(8), 0, dp(8), 0, 0));
+            ll.addView(item, lp(M, W, 0, 0, 0, dp(10)));
+        }
+        LinearLayout tip = new LinearLayout(this);
+        tip.setOrientation(LinearLayout.VERTICAL);
+        tip.setPadding(dp(18), dp(14), dp(18), dp(14));
+        tip.setBackground(rounded(c(CHIP), 20));
+        tip.addView(text("Insight", 12, ACC, true));
+        tip.addView(text(worstName == null
+            ? "Review some cards or take a quiz to unlock insights."
+            : "Revise " + worstName + " today. You are at " + worst + "% there.", 14, TX, false),
+            lp(M, W, 0, dp(2), 0, 0));
+        ll.addView(tip, lp(M, W, 0, dp(4), 0, 0));
+    }
+'''
+_u = _sub3(r"    void showProgress\(\) \{.*?\n    \}\n", _progress, _u, "showProgress")
+
+_quiz = r'''    // ---------------- QUIZ ----------------
+    void startQuiz() {
+        List<String[]> pool = subjCards();
+        if (pool.size() < 2) {
+            Toast.makeText(this, "Add at least 2 cards in " + sub + " first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Collections.shuffle(pool, rnd);
+        quizQs = new ArrayList<>(pool.subList(0, Math.min(10, pool.size())));
+        quizWrong = new ArrayList<>();
+        qi = 0;
+        qScore = 0;
+        animateNext = true;
+        showQuizQ();
+    }
+
+    void showQuizQ() {
+        if (qi >= quizQs.size()) {
+            showQuizResult();
+            return;
+        }
+        LinearLayout ll = page();
+        final String[] cd = quizQs.get(qi);
+        ll.addView(text("Quiz  |  " + sub, 13, SUB, true));
+        ll.addView(text("Question " + (qi + 1) + " of " + quizQs.size(), 13, SUB, false),
+            lp(M, W, 0, dp(2), 0, dp(8)));
+        ll.addView(progBar(qi * 100 / quizQs.size(), "#10B981", dark ? "#1A2A20" : "#D5EDE0"),
+            lp(M, dp(8), 0, 0, 0, dp(16)));
+
+        LinearLayout qb = new LinearLayout(this);
+        qb.setGravity(Gravity.CENTER);
+        qb.setPadding(dp(22), dp(28), dp(22), dp(28));
+        qb.setBackground(grad("#10B981", "#065F46", 26));
+        qb.setElevation(dp(8));
+        TextView qt = text(cd[1], 22, "#FFFFFF", true);
+        qt.setGravity(Gravity.CENTER);
+        qb.addView(qt);
+        ll.addView(qb, lp(M, W, 0, 0, 0, dp(18)));
+
+        List<String> opts = new ArrayList<>();
+        opts.add(cd[2]);
+        List<String[]> others = new ArrayList<>(subjCards());
+        Collections.shuffle(others, rnd);
+        for (String[] o1 : others) {
+            if (opts.size() >= 4) break;
+            if (!opts.contains(o1[2])) opts.add(o1[2]);
+        }
+        if (opts.size() < 4) {
+            List<String[]> any = new ArrayList<>(cards);
+            Collections.shuffle(any, rnd);
+            for (String[] o2 : any) {
+                if (opts.size() >= 4) break;
+                if (!opts.contains(o2[2])) opts.add(o2[2]);
+            }
+        }
+        Collections.shuffle(opts, rnd);
+
+        final TextView[] ob = new TextView[opts.size()];
+        final boolean[] done = {false};
+        final Button next = pill(qi + 1 >= quizQs.size() ? "See results" : "Next", "#10B981");
+        next.setVisibility(View.GONE);
+        for (int i = 0; i < opts.size(); i++) {
+            final String o = opts.get(i);
+            final TextView ot = text(o, 16, TX, true);
+            ot.setPadding(dp(18), dp(16), dp(18), dp(16));
+            ot.setBackground(rounded(c(GLASS), 20));
+            ot.setElevation(dark ? 0 : dp(3));
+            ob[i] = ot;
+            ot.setOnClickListener(v -> {
+                if (done[0]) return;
+                done[0] = true;
+                boolean ok = o.equals(cd[2]);
+                if (ok) qScore++; else quizWrong.add(cd);
+                recordCard(cd[0], ok);
+                for (TextView t2 : ob) {
+                    String s2 = t2.getText().toString();
+                    if (s2.equals(cd[2])) {
+                        t2.setBackground(rounded(Color.parseColor("#22C55E"), 20));
+                        t2.setTextColor(Color.WHITE);
+                    } else if (t2 == ot) {
+                        t2.setBackground(rounded(Color.parseColor("#F43F5E"), 20));
+                        t2.setTextColor(Color.WHITE);
+                    }
+                }
+                next.setAlpha(0f);
+                next.setVisibility(View.VISIBLE);
+                next.animate().alpha(1f).setDuration(250).start();
+            });
+            ll.addView(ot, lp(M, W, 0, 0, 0, dp(10)));
+        }
+        next.setOnClickListener(v -> {
+            qi++;
+            animateNext = true;
+            showQuizQ();
+        });
+        ll.addView(next, lp(M, dp(58), 0, dp(6), 0, 0));
+        TextView quit = text("Quit quiz", 13, MUTE, false);
+        quit.setGravity(Gravity.CENTER);
+        quit.setPadding(0, dp(16), 0, dp(8));
+        quit.setOnClickListener(v -> selectTab(0));
+        ll.addView(quit, lp(M, W, 0, 0, 0, 0));
+    }
+
+    void showQuizResult() {
+        animateNext = true;
+        LinearLayout ll = page();
+        int total = quizQs.size();
+        int pct = total == 0 ? 0 : qScore * 100 / total;
+        addXp(10 + qScore * 2);
+        String msg = pct >= 80 ? "Excellent work!" : (pct >= 50 ? "Good effort, keep going." : "Time to revise these.");
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setGravity(Gravity.CENTER);
+        hero.setPadding(dp(24), dp(28), dp(24), dp(28));
+        hero.setBackground(grad("#10B981", "#065F46", 28));
+        hero.setElevation(dp(8));
+        hero.addView(text("Quiz complete", 14, "#BFD7FF", true));
+        hero.addView(text(qScore + " / " + total, 44, "#FFFFFF", true));
+        hero.addView(text(pct + "%  |  " + msg, 15, "#FFFFFF", false));
+        hero.addView(text("+" + (10 + qScore * 2) + " XP", 13, "#BFD7FF", true), lp(W, W, 0, dp(6), 0, 0));
+        ll.addView(hero, lp(M, W, 0, 0, 0, dp(16)));
+
+        if (!quizWrong.isEmpty()) {
+            ll.addView(text("Review your misses", 18, TX, true), lp(M, W, 0, 0, 0, dp(10)));
+            for (String[] wq : quizWrong) {
+                LinearLayout it = new LinearLayout(this);
+                it.setOrientation(LinearLayout.VERTICAL);
+                it.setPadding(dp(18), dp(14), dp(18), dp(14));
+                it.setBackground(rounded(c(GLASS), 20));
+                it.setElevation(dark ? 0 : dp(3));
+                it.addView(text(wq[1], 15, TX, true));
+                it.addView(text("Answer: " + wq[2], 14, "#22C55E", true), lp(M, W, 0, dp(4), 0, 0));
+                ll.addView(it, lp(M, W, 0, 0, 0, dp(10)));
+            }
+            Button rv = pill("Practise missed cards", "#2563EB");
+            rv.setOnClickListener(v -> {
+                review = new ArrayList<>(quizWrong);
+                idx = 0;
+                showAns = false;
+                deckDone = false;
+                selectTab(0);
+            });
+            ll.addView(rv, lp(M, dp(58), 0, dp(6), 0, dp(10)));
+        }
+        Button again = pill("Retake quiz", "#10B981");
+        again.setOnClickListener(v -> startQuiz());
+        ll.addView(again, lp(M, dp(58), 0, 0, 0, dp(10)));
+        Button back = pill("Back to cards", "#4B8B72");
+        back.setOnClickListener(v -> selectTab(0));
+        ll.addView(back, lp(M, dp(58), 0, 0, 0, 0));
+    }
+
+    class BarChart extends View {
+        int[] vals;
+        String[] labs;
+        float prog = 0f;
+        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        BarChart(Context ctx, int[] v, String[] l) {
+            super(ctx);
+            vals = v;
+            labs = l;
+            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            va.setDuration(900);
+            va.setInterpolator(new DecelerateInterpolator());
+            va.addUpdateListener(a -> {
+                prog = (Float) a.getAnimatedValue();
+                invalidate();
+            });
+            va.start();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas cv) {
+            super.onDraw(cv);
+            int w = getWidth(), h = getHeight();
+            int max = 5;
+            for (int x : vals) if (x > max) max = x;
+            float slot = w / 7f;
+            float barW = slot * 0.46f;
+            float base = h - dp(22);
+            float top = dp(18);
+            for (int i = 0; i < 7; i++) {
+                float cx = slot * i + slot / 2f;
+                float bh = Math.max(dp(5), (base - top) * vals[i] / (float) max * prog);
+                android.graphics.RectF rf = new android.graphics.RectF(cx - barW / 2, base - bh, cx + barW / 2, base);
+                pt.setStyle(Paint.Style.FILL);
+                pt.setShader(new android.graphics.LinearGradient(0, base - bh, 0, base,
+                    c(i == 6 ? "#7DD3FC" : "#3B82F6"), c(i == 6 ? "#2563EB" : "#1E3A8A"),
+                    android.graphics.Shader.TileMode.CLAMP));
+                cv.drawRoundRect(rf, dp(8), dp(8), pt);
+                pt.setShader(null);
+                pt.setColor(c(SUB));
+                pt.setTextSize(dp(11));
+                pt.setTextAlign(Paint.Align.CENTER);
+                cv.drawText(labs[i], cx, h - dp(5), pt);
+                if (vals[i] > 0) {
+                    pt.setColor(c(TX));
+                    cv.drawText(String.valueOf(vals[i]), cx, base - bh - dp(5), pt);
+                }
+            }
+        }
+    }
+
+    class RingView extends View {
+        int pct;
+        String caption;
+        float prog = 0f;
+        Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        RingView(Context ctx, int p, String cap) {
+            super(ctx);
+            pct = p;
+            caption = cap;
+            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            va.setDuration(1000);
+            va.setInterpolator(new DecelerateInterpolator());
+            va.addUpdateListener(a -> {
+                prog = (Float) a.getAnimatedValue();
+                invalidate();
+            });
+            va.start();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas cv) {
+            super.onDraw(cv);
+            float w = getWidth(), h = getHeight();
+            float s = Math.min(w, h);
+            float sw = dp(12);
+            android.graphics.RectF r = new android.graphics.RectF(w / 2 - s / 2 + sw, h / 2 - s / 2 + sw,
+                w / 2 + s / 2 - sw, h / 2 + s / 2 - sw);
+            pt.setStyle(Paint.Style.STROKE);
+            pt.setStrokeWidth(sw);
+            pt.setStrokeCap(Paint.Cap.ROUND);
+            pt.setColor(0x33FFFFFF);
+            cv.drawArc(r, 0, 360, false, pt);
+            pt.setColor(Color.WHITE);
+            cv.drawArc(r, -90, 360f * pct / 100f * prog, false, pt);
+            pt.setStyle(Paint.Style.FILL);
+            pt.setTextAlign(Paint.Align.CENTER);
+            pt.setColor(Color.WHITE);
+            pt.setTextSize(dp(28));
+            pt.setTypeface(Typeface.DEFAULT_BOLD);
+            cv.drawText(Math.round(pct * prog) + "%", w / 2, h / 2 + dp(6), pt);
+            pt.setTextSize(dp(11));
+            pt.setTypeface(Typeface.DEFAULT);
+            pt.setColor(0xCCFFFFFF);
+            cv.drawText(caption, w / 2, h / 2 + dp(24), pt);
+        }
+    }
+
+'''
+_u = _rep3("    // ---------------- PROGRESS ----------------\n",
+           _quiz + "    // ---------------- PROGRESS ----------------\n", _u, "quiz methods")
+
+open(_p3, "w").write(_u)
+
+# ===== STEP 4 PATCH: premium buttons + focus time customiser =====
+import re
+_p4 = "app/src/main/java/com/recallo/app/MainActivity.java"
+_v = open(_p4).read()
+
+def _sub4(pat, new, s, label):
+    s2, n = re.subn(pat, lambda m: new, s, count=1, flags=re.S)
+    if n == 0:
+        print("PATCH4 WARNING:", label)
+    return s2
+
+def _rep4(old, new, s, label):
+    if old in s:
+        return s.replace(old, new, 1)
+    print("PATCH4 WARNING:", label)
+    return s
+
+_pill = r'''    Button pill(String t, String color) {
+        Button b = new Button(this);
+        b.setText(t);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(16);
+        b.setLetterSpacing(0.03f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setShadowLayer(dp(2), 0, dp(1), 0x55000000);
+        int base = c(color);
+        int topC = mixC(base, Color.WHITE, 0.20f);
+        int botC = mixC(base, Color.BLACK, 0.32f);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{topC, base, botC});
+        g.setCornerRadius(dp(30));
+        g.setStroke(dp(1), 0x40FFFFFF);
+        GradientDrawable shine = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0x44FFFFFF, 0x00FFFFFF});
+        shine.setCornerRadius(dp(30));
+        android.graphics.drawable.LayerDrawable ld =
+            new android.graphics.drawable.LayerDrawable(new Drawable[]{g, shine});
+        ld.setLayerInset(1, dp(3), dp(2), dp(3), dp(26));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.WHITE);
+        mask.setCornerRadius(dp(30));
+        b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x44FFFFFF), ld, mask));
+        b.setStateListAnimator(null);
+        b.setElevation(dp(10));
+        b.setMinHeight(dp(58));
+        b.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline o) {
+                o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(30));
+            }
+        });
+        if (Build.VERSION.SDK_INT >= 28) {
+            b.setOutlineSpotShadowColor(base);
+            b.setOutlineAmbientShadowColor(base);
+        }
+        pressFx(b);
+        return b;
+    }
+'''
+_v = _sub4(r"    Button pill\(String t, String color\) \{.*?\n    \}\n", _pill, _v, "pill")
+
+_focus = r'''    void showFocus() {
+        LinearLayout ll = page();
+        ll.addView(text("Focus", 26, TX, true), lp(M, W, 0, 0, 0, dp(14)));
+        LinearLayout big = new LinearLayout(this);
+        big.setOrientation(LinearLayout.VERTICAL);
+        big.setGravity(Gravity.CENTER);
+        big.setPadding(dp(20), dp(34), dp(20), dp(34));
+        big.setBackground(grad("#10B981", "#065F46", 30));
+        big.setElevation(dp(10));
+        big.addView(text(running ? "Stay with it" : "Session length", 12, "#BFD7FF", true));
+        tvTimer = text(fmt(leftMs), 54, "#FFFFFF", true);
+        big.addView(tvTimer, lp(W, W, 0, dp(4), 0, 0));
+        ll.addView(big, lp(M, W, 0, 0, 0, dp(16)));
+
+        if (!running) {
+            LinearLayout steps = new LinearLayout(this);
+            LinearLayout sh = stepBox("HOURS", totalMs / 3600000L, 3600000L);
+            LinearLayout sm = stepBox("MINUTES", (totalMs / 60000L) % 60, 60000L);
+            LinearLayout ss = stepBox("SECONDS", (totalMs / 1000L) % 60, 5000L);
+            LinearLayout.LayoutParams a1 = lp(0, W, 0, 0, dp(5), 0);
+            a1.weight = 1f;
+            LinearLayout.LayoutParams a2 = lp(0, W, dp(5), 0, dp(5), 0);
+            a2.weight = 1f;
+            LinearLayout.LayoutParams a3 = lp(0, W, dp(5), 0, 0, 0);
+            a3.weight = 1f;
+            steps.addView(sh, a1);
+            steps.addView(sm, a2);
+            steps.addView(ss, a3);
+            ll.addView(steps, lp(M, W, 0, 0, 0, dp(6)));
+            ll.addView(text("Tap + or -. Long-press to jump 10 steps.", 12, MUTE, false), lp(M, W, 0, 0, 0, dp(12)));
+
+            int[] pre = {5, 10, 15, 25, 45, 60, 90};
+            HorizontalScrollView hs = new HorizontalScrollView(this);
+            hs.setHorizontalScrollBarEnabled(false);
+            LinearLayout pr = new LinearLayout(this);
+            for (final int m : pre) {
+                boolean on = totalMs == m * 60000L;
+                TextView chip = text(m + " min", 14, on ? "#FFFFFF" : SUB, true);
+                chip.setPadding(dp(16), dp(10), dp(16), dp(10));
+                chip.setBackground(on ? grad("#10B981", "#065F46", 20) : rounded(c(CHIP), 20));
+                chip.setOnClickListener(v -> focusSet(m * 60000L));
+                pressFx(chip);
+                pr.addView(chip, lp(W, W, 0, 0, dp(8), 0));
+            }
+            hs.addView(pr);
+            ll.addView(hs, lp(M, W, 0, 0, 0, dp(16)));
+        }
+
+        Button go = pill(running ? "Pause" : "Start focus", running ? "#F43F5E" : "#10B981");
+        go.setOnClickListener(v -> {
+            if (running) {
+                pauseTimer();
+            } else {
+                ensureNotif();
+                startTimer();
+            }
+            showFocus();
+        });
+        ll.addView(go, lp(M, dp(58), 0, 0, 0, dp(12)));
+
+        Button reset = pill("Reset", "#4B8B72");
+        reset.setOnClickListener(v -> {
+            pauseTimer();
+            leftMs = totalMs;
+            lastSlot = 0;
+            showFocus();
+        });
+        ll.addView(reset, lp(M, dp(58), 0, 0, 0, dp(12)));
+
+        Button test = pill("Test buzz + alert", "#2563EB");
+        test.setOnClickListener(v -> {
+            ensureNotif();
+            buzz(this);
+            notifyUser(this, 3, "Recallo test", "If you can see this, alerts work.");
+        });
+        ll.addView(test, lp(M, dp(58), 0, 0, 0, dp(14)));
+
+        ll.addView(text("If you use your phone for 5 minutes during a session, Recallo nudges you back. You get 20 XP when a session ends.",
+            13, SUB, false));
+    }
+'''
+_v = _sub4(r"    void showFocus\(\) \{.*?\n    \}\n", _focus, _v, "showFocus")
+
+_helpers = r'''    // ---------------- BUTTON + FOCUS HELPERS ----------------
+    int mixC(int a, int b, float t) {
+        return Color.rgb((int) (Color.red(a) + (Color.red(b) - Color.red(a)) * t),
+            (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * t),
+            (int) (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t));
+    }
+
+    void pressFx(View target) {
+        target.setOnTouchListener((vw, ev) -> {
+            int a = ev.getAction();
+            if (a == MotionEvent.ACTION_DOWN) {
+                vw.animate().scaleX(0.94f).scaleY(0.94f).setDuration(90).start();
+                vw.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                vw.animate().scaleX(1f).scaleY(1f).setDuration(260)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
+            }
+            return false;
+        });
+    }
+
+    void ensureNotif() {
+        if (Build.VERSION.SDK_INT >= 33
+            && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+    }
+
+    void focusSet(long ms) {
+        if (ms < 5000L) ms = 5000L;
+        if (ms > 12 * 3600000L) ms = 12 * 3600000L;
+        totalMs = ms;
+        leftMs = ms;
+        lastSlot = 0;
+        sp.edit().putLong("focusMs", ms).apply();
+        showFocus();
+    }
+
+    LinearLayout stepBox(String label, long value, final long stepMs) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(6), dp(14), dp(6), dp(12));
+        box.setBackground(rounded(c(GLASS), 22));
+        box.setElevation(dark ? 0 : dp(3));
+        box.addView(text(label, 11, SUB, true));
+        box.addView(text(String.format(Locale.US, "%02d", value), 30, TX, true), lp(W, W, 0, dp(2), 0, dp(8)));
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER);
+        row.addView(roundBtn("\u2212", -stepMs), lp(dp(40), dp(40), 0, 0, dp(8), 0));
+        row.addView(roundBtn("+", stepMs), lp(dp(40), dp(40), 0, 0, 0, 0));
+        box.addView(row);
+        return box;
+    }
+
+    TextView roundBtn(String label, final long deltaMs) {
+        TextView b = text(label, 22, "#FFFFFF", true);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(grad("#10B981", "#065F46", 20));
+        b.setElevation(dp(4));
+        b.setClickable(true);
+        b.setOnClickListener(v -> focusSet(totalMs + deltaMs));
+        b.setOnLongClickListener(v -> {
+            focusSet(totalMs + deltaMs * 10);
+            return true;
+        });
+        pressFx(b);
+        return b;
+    }
+
+'''
+_v = _rep4("    // ---------------- NAVIGATION ----------------\n",
+           _helpers + "    // ---------------- NAVIGATION ----------------\n", _v, "helpers")
+
+_v = _rep4('        sp = getSharedPreferences("recallo", MODE_PRIVATE);\n',
+           '        sp = getSharedPreferences("recallo", MODE_PRIVATE);\n'
+           '        totalMs = sp.getLong("focusMs", 25 * 60000L);\n'
+           '        leftMs = totalMs;\n', _v, "load saved focus time")
+
+_v = _rep4("            tv.setOnClickListener(v -> selectTab(k));\n",
+           "            tv.setOnClickListener(v -> selectTab(k));\n            pressFx(tv);\n", _v, "tab press")
+
+open(_p4, "w").write(_v)
+
