@@ -1754,4 +1754,61 @@ public class MainActivity extends Activity {
         if (timer != null) timer.cancel();
     }
 }
-""")
+""")# ===== BUG FIXES =====
+J = "app/src/main/java/com/recallo/app/MainActivity.java"
+MF = "app/src/main/AndroidManifest.xml"
+
+def fix(path, old, new):
+    text = open(path, encoding="utf-8").read()
+    if text.count(old) != 1:
+        raise SystemExit("Could not apply fix at: " + old)
+    open(path, "w", encoding="utf-8").write(text.replace(old, new))
+
+# 1. Rotating the phone no longer kills the focus timer
+fix(MF, 'android:windowSoftInputMode="adjustResize">',
+    'android:windowSoftInputMode="adjustResize"\n            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">')
+
+# 2. Ticking and unticking a task no longer gives endless XP
+fix(J, 'if (!done) addXp(3);', 'addXp(done ? -3 : 3);')
+
+# 3. Streak shows 0 after a missed day
+fix(J, 'void refreshStreak() {', '''int streak() {
+        return sp.getLong("last8", -5) >= day() - 1 ? sp.getInt("streak8", 0) : 0;
+    }
+
+    void refreshStreak() {''')
+fix(J, 'sp.getInt("streak8", 0) + "   ', 'streak() + "   ')
+fix(J, 'sp.getInt("streak8", 0) + " days"', 'streak() + " days"')
+
+# 4. Tapping outside a note no longer throws away what you typed
+fix(J, 'bd.show();', 'bd.show().setCanceledOnTouchOutside(false);')
+
+# 5. No duplicate subjects
+fix(J, 'subs.add(new String[]{n});', '''for (String[] s : subs) if (s[0].equalsIgnoreCase(n)) return;
+                    subs.add(new String[]{n});''')
+
+# 6. Changing class keeps the subjects you added
+fix(J, 'cls = cl;', '''List<String[]> keep = new ArrayList<>();
+        if (cls != null) for (String[] s : subs)
+            if (!java.util.Arrays.asList(defaultSubs(cls)).contains(s[0])
+                && !java.util.Arrays.asList(defaultSubs(cl)).contains(s[0])) keep.add(s);
+        cls = cl;''')
+fix(J, 'for (String s : defaultSubs(cl)) subs.add(new String[]{s});',
+    'for (String s : defaultSubs(cl)) subs.add(new String[]{s});\n        subs.addAll(keep);')
+
+# 7. Tabs cannot be opened before a class is chosen
+fix(J, 'if (t == 0) showCards();', 'if (cls == null) { showClassPicker(); return; }\n        if (t == 0) showCards();')
+
+# 8. Back button returns to Cards instead of closing the app
+fix(J, 'int lastSlot = 0;', 'int lastSlot = 0;\n    boolean overlay = false;')
+fix(J, 'void showSettings() {', 'void showSettings() {\n        overlay = true;')
+fix(J, 'void showClassPicker() {', 'void showClassPicker() {\n        overlay = true;')
+fix(J, 'void selectTab(int t) {', '''@Override
+    public void onBackPressed() {
+        if (name != null && cls != null && (overlay || tab != 0)) selectTab(overlay ? tab : 0);
+        else super.onBackPressed();
+    }
+
+    void selectTab(int t) {
+        overlay = false;''')
+print("All fixes applied")
