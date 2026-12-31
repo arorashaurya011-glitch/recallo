@@ -1,35 +1,28 @@
 name: Build APK
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
-      - name: Create project files
-        run: python3 create_project.py
-
+      - run: python3 create_project.py
+      - run: sed -i '0,/void startQuiz()/s//void startQuizOld()/' app/src/main/java/com/recallo/app/MainActivity.java
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-code
+          path: app/src
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
-
       - uses: actions/upload-artifact@v4
         with:
           name: Recallo-APK
