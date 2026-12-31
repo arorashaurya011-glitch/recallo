@@ -1811,4 +1811,210 @@ fix(J, 'void selectTab(int t) {', '''@Override
 
     void selectTab(int t) {
         overlay = false;''')
-print("All fixes applied")
+print("All fixes applied")# Run after create_project.py (and fix.py, if you use it).
+import glob
+J = "app/src/main/java/com/recallo/app/MainActivity.java"
+
+def fix(old, new):
+    text = open(J, encoding="utf-8").read()
+    if text.count(old) != 1:
+        raise SystemExit("Could not apply upgrade at: " + old)
+    open(J, "w", encoding="utf-8").write(text.replace(old, new))
+
+FEATURES = r'''// ---------------- EXTRAS ----------------
+    void extraButtons(LinearLayout ll) {
+        String[] names = {"\uD83E\uDDE0 Quiz me", "\u2728 Make cards from notes",
+            "\uD83D\uDD0D Search", "\uD83D\uDCC5 Set exam date"};
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            Button b = pill(names[i], "#4B8B72");
+            b.setOnClickListener(v -> {
+                if (k == 0) startQuiz();
+                else if (k == 1) cardsFromNotes();
+                else if (k == 2) search();
+                else examDate();
+            });
+            ll.addView(b, lp(M, dp(58), 0, dp(10), 0, 0));
+        }
+    }
+
+    void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
+
+    void startQuiz() {
+        List<String[]> q = subjCards();
+        java.util.HashSet<String> answers = new java.util.HashSet<>();
+        for (String[] s : q) answers.add(s[2]);
+        if (answers.size() < 4) { toast("Add at least 4 different cards first"); return; }
+        Collections.shuffle(q);
+        quizStep(q, 0, 0);
+    }
+
+    void quizStep(final List<String[]> q, final int i, final int score) {
+        final int total = Math.min(10, q.size());
+        if (i >= total) {
+            new AlertDialog.Builder(this).setTitle("Score: " + score + " / " + total)
+                .setPositiveButton("Done", null).show();
+            showCards();
+            return;
+        }
+        final String[] cd = q.get(i);
+        List<String> wrong = new ArrayList<>();
+        for (String[] s : q) if (!s[2].equals(cd[2]) && !wrong.contains(s[2])) wrong.add(s[2]);
+        Collections.shuffle(wrong);
+        final List<String> o = new ArrayList<>(wrong.subList(0, 3));
+        o.add(cd[2]);
+        Collections.shuffle(o);
+        TextView title = text((i + 1) + ". " + cd[1], 18, TX, true);
+        title.setPadding(dp(24), dp(20), dp(24), dp(8));
+        new AlertDialog.Builder(this).setCustomTitle(title)
+            .setItems(o.toArray(new String[0]), (d, x) -> {
+                boolean ok = o.get(x).equals(cd[2]);
+                recordCard(sub, ok);
+                reviewBar(ok);
+                toast(ok ? "Correct! \u2705" : "Answer: " + cd[2]);
+                quizStep(q, i + 1, score + (ok ? 1 : 0));
+            }).show();
+    }
+
+    void cardsFromNotes() {
+        int made = 0;
+        for (String[] n : notes) {
+            if (!n[0].equals(sub)) continue;
+            for (String line : n[2].split("\n")) {
+                String[] p = line.trim().split("\\s*(=|:| - )\\s*", 2);
+                if (p.length < 2 || p[0].isEmpty() || p[1].isEmpty()) continue;
+                boolean has = false;
+                for (String[] s : subjCards()) if (s[1].equals(p[0])) has = true;
+                if (!has) { cards.add(new String[]{sub, p[0], p[1], "0"}); made++; }
+            }
+        }
+        write("c8", cards);
+        review = null;
+        deckDone = false;
+        toast(made == 0 ? "Write note lines like: Osmosis = movement of water" : made + " cards made");
+        showCards();
+    }
+
+    void search() {
+        final EditText e = field("Word to find");
+        new AlertDialog.Builder(this).setTitle("Search notes and cards").setView(dialogBox(e))
+            .setPositiveButton("Search", (d, x) -> {
+                String q = e.getText().toString().trim().toLowerCase();
+                if (q.isEmpty()) return;
+                StringBuilder r = new StringBuilder();
+                for (String[] n : notes)
+                    if ((n[1] + " " + n[2]).toLowerCase().contains(q))
+                        r.append("\uD83D\uDCDD ").append(n[0]).append(": ").append(n[1]).append("\n").append(n[2]).append("\n\n");
+                for (String[] s : cards)
+                    if ((s[1] + " " + s[2]).toLowerCase().contains(q))
+                        r.append("\uD83C\uDCCF ").append(s[0]).append(": ").append(s[1]).append("\n").append(s[2]).append("\n\n");
+                new AlertDialog.Builder(this).setTitle("Results")
+                    .setMessage(r.length() == 0 ? "Nothing found" : r.toString())
+                    .setPositiveButton("Close", null).show();
+            }).setNegativeButton("Cancel", null).show();
+    }
+
+    void examDate() {
+        Calendar now = Calendar.getInstance();
+        new android.app.DatePickerDialog(this, (v, y, mo, da) -> {
+            Calendar t = Calendar.getInstance();
+            t.set(y, mo, da, 12, 0);
+            long ms = t.getTimeInMillis();
+            sp.edit().putLong("exam", (ms + TimeZone.getDefault().getOffset(ms)) / 86400000L).apply();
+            tvQuote.setText(examLine());
+        }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    String examLine() {
+        long left = sp.getLong("exam", -1) - day();
+        if (left < 0) return quote();
+        return (left == 0 ? "\uD83C\uDF40 Exam today. You can do it!" : "\uD83D\uDCC5 Days to your exam: " + left)
+            + "\n" + quote();
+    }
+
+    View lastBar;
+
+    void reviewBar(boolean ok) {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26)
+                v.vibrate(VibrationEffect.createOneShot(ok ? 40 : 180, VibrationEffect.DEFAULT_AMPLITUDE));
+            else v.vibrate(ok ? 40 : 180);
+        } catch (Exception e) { }
+        final FrameLayout host = findViewById(android.R.id.content);
+        if (lastBar != null) host.removeView(lastBar);
+        final LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setPadding(dp(18), dp(14), dp(18), dp(14));
+        GradientDrawable g = rounded(c("#F2111118"), 20);
+        g.setStroke(dp(1), c("#C6FF3D"));
+        bar.setBackground(g);
+        bar.setElevation(dp(16));
+        int today = countOn("a_", day());
+        bar.addView(text(ok ? "\u2728 Great recall!  +5 XP" : "\uD83D\uDD01 You'll get it next time  +1 XP", 16, "#FFFFFF", true));
+        bar.addView(text("Today: " + today + " / " + DAILY_GOAL, 12, "#C6FF3D", false));
+        bar.addView(progBar(Math.min(100, today * 100 / DAILY_GOAL), "#C6FF3D", "#33FFFFFF"), lp(M, dp(8), 0, dp(8), 0, 0));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(M, W, Gravity.BOTTOM);
+        p.setMargins(dp(16), 0, dp(16), dp(88));
+        host.addView(bar, p);
+        lastBar = bar;
+        bar.setTranslationY(dp(60));
+        bar.setAlpha(0f);
+        bar.animate().translationY(0f).alpha(1f).setDuration(250).start();
+        bar.postDelayed(() -> host.removeView(bar), 1600);
+    }
+
+    // ---------------- PROGRESS ----------------'''
+
+fix("// ---------------- PROGRESS ----------------", FEATURES)
+fix("ll.addView(add, lp(M, dp(58), 0, dp(16), 0, 0));",
+    "ll.addView(add, lp(M, dp(58), 0, dp(16), 0, 0));\n        extraButtons(ll);")
+fix("tvQuote = text(quote(), 13, SUB, false);", "tvQuote = text(examLine(), 13, SUB, false);")
+
+# Premium buttons, gold-edged cards, buzz and bar on review
+fix("recordCard(cd[0], got);", "recordCard(cd[0], got);\n        reviewBar(got);")
+fix("b.setBackground(rounded(c(color), 30));",
+    "GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,\n"
+    "            new int[]{c(color), android.graphics.Color.rgb(Color.red(c(color)) * 3 / 4,\n"
+    "                Color.green(c(color)) * 3 / 4, Color.blue(c(color)) * 3 / 4)});\n"
+    "        g.setCornerRadius(dp(30));\n"
+    "        g.setStroke(dp(1), c(\"#80C6FF3D\"));\n"
+    "        b.setBackground(g);")
+fix("b.setStateListAnimator(null);", "b.setStateListAnimator(null);\n        b.setElevation(dp(6));")
+fix("new int[]{c(a), c(b)});", "new int[]{c(a), c(b)});\n        g.setStroke(dp(1), c(\"#80C6FF3D\"));")
+fix("f.setBackground(rounded(c(fill), 6));",
+    'f.setBackground(rounded(c(fill.equals("#10B981") ? "#C6FF3D" : fill), 6));')
+
+# New animated opening screen
+fix("splash.setBackgroundColor(Color.WHITE);", 'splash.setBackgroundColor(c("#0B0B12"));')
+fix("splash.addView(logo, new LinearLayout.LayoutParams(dp(160), dp(160)));",
+    r"""TextView boom = text("\uD83E\uDDE0\u26A1", 76, "#FFFFFF", false);
+        splash.addView(boom, lp(W, W, 0, 0, 0, 0));
+        boom.setScaleX(0f);
+        boom.setScaleY(0f);
+        boom.setRotation(-30f);
+        boom.animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(650)
+            .setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();""")
+fix('text("Recallo", 32, "#065F46", true)', 'text("recallo", 54, "#C6FF3D", true)')
+fix('text("Study smarter. Remember more.", 14, "#5B7266", false)',
+    r'text("lock in. level up. \uD83D\uDD25", 17, "#FFFFFF", true)')
+fix("splash.addView(sn, lp(W, W, 0, dp(8), 0, 0));",
+    "splash.addView(sn, lp(W, W, 0, dp(8), 0, 0));\n"
+    "        sn.setAlpha(0f);\n"
+    "        sn.setTranslationY(dp(50));\n"
+    "        sn.animate().alpha(1f).translationY(0f).setStartDelay(300).setDuration(450).start();")
+fix("setStartDelay(1100)", "setStartDelay(1700)")
+
+# Gen Z colours
+COLORS = {"10B981": "FF3D81", "065F46": "FF7A1A", "0B6B4F": "E6286E", "4B8B72": "3A3A48",
+    "0E9F6E": "E6286E", "2EE59D": "C6FF3D", "34D399": "C6FF3D", "0B7A5E": "1F1F2B",
+    "064E3B": "0B0B12", "6EE7B7": "C6FF3D", "4D9B87": "5A5A70", "B9F5DD": "D9FF8A",
+    "1A2A20": "1E1E28", "E3F5EB": "FFEAF2", "D5EDE0": "F3DCE6", "141C17": "15151D",
+    "0E1511": "101016", "050A07": "08080C", "F2FBF6": "FFF7FA", "0F2A1D": "17171F",
+    "5B7266": "5F5F6E", "A8B8AE": "B8B8C6"}
+for path in [J] + glob.glob("app/src/main/res/**/*.xml", recursive=True):
+    text = open(path, encoding="utf-8").read()
+    for old, new in COLORS.items():
+        text = text.replace(old, new)
+    open(path, "w", encoding="utf-8").write(text)
+print("Upgrade applied")
